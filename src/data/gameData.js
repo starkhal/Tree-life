@@ -315,6 +315,11 @@ export const ITEMS = {
   graine_herbe:        { name: "Graine d'herbe",       icon: '🌿', value: 2  },
   graine_menthe:       { name: 'Graine de menthe',     icon: '🌱', value: 6  },
   graine_sauge:        { name: 'Graine de sauge',      icon: '🌾', value: 15 },
+  // Donjons — matériau + gear unique (placeholder, tier « post-divin »)
+  fragment_epreuve:    { name: "Fragment d'Épreuve",   icon: '🔺', value: 30 },
+  lame_epreuve:        { name: "Lame d'Épreuve",       icon: '⚔️', value: 1400, equipSlot: 'weapon', stats: { attack: 36 } },
+  egide_epreuve:       { name: "Égide d'Épreuve",      icon: '🛡️', value: 1600, equipSlot: 'shield', stats: { defense: 62 } },
+  couronne_epreuve:    { name: "Couronne d'Épreuve",   icon: '👑', value: 2200, equipSlot: 'amulet', stats: { attack: 14, maxHp: 130 }, passiveLabel: '+14 Atq, +130 PV max' },
 };
 
 // Liste des aliments (dérivée de ITEMS.isFood), triée par soin croissant.
@@ -680,7 +685,39 @@ export const MONSTERS = {
   dragon_vent:            { name: 'Dragon des vents',     icon: '🐲', hp: 300, maxHp: 300, attack: 50, defense: 30, xp: 250, gold: 80, drops: [{ item: 'essence_primordiale', qty: 1, chance: 0.1 }] },
   aigle_tonnerre:         { name: 'Aigle tonnerre',       icon: '🦅', hp: 250, maxHp: 250, attack: 45, defense: 25, xp: 200, gold: 65, drops: [{ item: 'transcendance_lumineuse', qty: 1, chance: 0.15 }] },
   phenix_glace:           { name: 'Phénix de glace',      icon: '🦜', hp: 350, maxHp: 350, attack: 60, defense: 35, xp: 300, gold: 100, drops: [{ item: 'essence_eternite', qty: 1, chance: 0.1 }] },
+  // ─ Boss de donjon ─
+  ronce_ancienne:         { name: 'Ronce Ancienne',       icon: '🌿', hp: 140,  maxHp: 140,  attack: 15, defense: 8,  xp: 130, gold: 70,  isBoss: true, drops: [] },
+  golem_seve:             { name: 'Golem de Sève',        icon: '🪨', hp: 340,  maxHp: 340,  attack: 28, defense: 17, xp: 320, gold: 170, isBoss: true, drops: [] },
+  gardien_petrifie:       { name: 'Gardien Pétrifié',     icon: '🗿', hp: 720,  maxHp: 720,  attack: 45, defense: 30, xp: 700, gold: 340, isBoss: true, drops: [] },
 };
+
+// ─── DONJONS (Porte 1 — Les Épreuves) ────────────────────────────────────────
+// Un donjon = une séquence de vagues (1 monstre chacune) + un boss final.
+// Pas de soin gratuit entre les vagues. Rejouable (farm des fragments).
+// `firstClear` (gear unique garanti) ne tombe qu'à la première victoire.
+export const DUNGEONS = [
+  {
+    id: 'bosquet_corrompu', name: 'Bosquet Corrompu', icon: '🌿', levelRequired: 10,
+    waves: ['ver_feuille', 'champignon_agressif', 'loup_mousse', 'ours_ecorce'],
+    boss: 'ronce_ancienne',
+    reward:     { gold: 80,  drops: [{ item: 'fragment_epreuve', qty: 2 }] },
+    firstClear: { gold: 200, items: [{ item: 'lame_epreuve', qty: 1 }, { item: 'fragment_epreuve', qty: 3 }] },
+  },
+  {
+    id: 'grotte_murmures', name: 'Grotte des Murmures', icon: '🕳️', levelRequired: 25,
+    waves: ['grenouille_venin', 'vipere_herbe', 'araignee_toile', 'golem_pierre', 'chauve_souris_cristal', 'troll_rocher'],
+    boss: 'golem_seve',
+    reward:     { gold: 220, drops: [{ item: 'fragment_epreuve', qty: 4 }] },
+    firstClear: { gold: 500, items: [{ item: 'egide_epreuve', qty: 1 }, { item: 'fragment_epreuve', qty: 5 }] },
+  },
+  {
+    id: 'coeur_calcifie', name: 'Cœur Calcifié', icon: '⛰️', levelRequired: 45,
+    waves: ['golem_pierre', 'troll_rocher', 'dragon_vent', 'aigle_tonnerre', 'phenix_glace', 'ours_ecorce', 'sanglier_racines', 'vipere_herbe'],
+    boss: 'gardien_petrifie',
+    reward:     { gold: 500,  drops: [{ item: 'fragment_epreuve', qty: 6 }] },
+    firstClear: { gold: 1200, items: [{ item: 'couronne_epreuve', qty: 1 }, { item: 'fragment_epreuve', qty: 8 }] },
+  },
+];
 
 // ─── SHOP ────────────────────────────────────────────────────────────────────
 export const SHOP_ITEMS = [

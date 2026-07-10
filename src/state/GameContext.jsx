@@ -2,7 +2,7 @@ import { createContext, useContext, useReducer, useEffect, useRef, useCallback }
 import {
   SKILLS, HARVEST_ACTIONS, CRAFT_RECIPES, ITEMS,
   xpForNextLevel, FARMING_PATCHES, FARMING_SEEDS, ASTROLOGY_CONSTELLATIONS, ASTRO_TREE_NODES,
-  COMBAT_ZONES, MONSTERS, BASE_PLAYER_STATS, calcPlayerStats,
+  COMBAT_ZONES, MONSTERS, DUNGEONS, BASE_PLAYER_STATS, calcPlayerStats,
   COMPANIONS, BOOSTER_PACKS, RANK_BASE_STATS, EXPEDITION_ZONES,
   TREE_STAGES, ASCENSION_BONUSES,
   COMPANION_MAX_LEVEL, companionXpToNext, expeditionModifiers,
@@ -218,6 +218,9 @@ function initState() {
       if (!parsed.upgrades)          parsed.upgrades          = {};
       if (!parsed.mastery)           parsed.mastery           = {};
       if (!parsed.goldUpgrades)      parsed.goldUpgrades      = {};
+      if (!parsed.dungeonClears)     parsed.dungeonClears      = {};
+      if (parsed.lastDungeonResult === undefined) parsed.lastDungeonResult = null;
+      if (parsed.combat && parsed.combat.dungeon === undefined) parsed.combat.dungeon = null;
       // Migration : la capacité d'inventaire (ex-boutique) devient une amélioration de Trésorerie.
       // Reflète les emplacements déjà achetés comme niveaux pour garder coût/affichage cohérents.
       if (parsed.goldUpgrades.inv_slot === undefined) {
@@ -269,6 +272,7 @@ function initState() {
       attackStyle: 'melee',
       equipment: { weapon: null, armor: null, shield: null, amulet: null, ring: null },
       autoEatFood: null,
+      dungeon: null,
       combatLog: [],
     },
     companions:            [],
@@ -281,6 +285,8 @@ function initState() {
     upgrades:              {},
     mastery:               {},
     goldUpgrades:          {},
+    dungeonClears:         {},
+    lastDungeonResult:     null,
   };
 }
 
@@ -692,6 +698,31 @@ function reducer(state, action) {
       };
     }
 
+    case 'START_DUNGEON': {
+      const dungeon = DUNGEONS.find(d => d.id === action.dungeonId);
+      if (!dungeon) return state;
+      if ((state.skills['combat']?.level || 1) < dungeon.levelRequired) return state;
+      const sequence = [...dungeon.waves, dungeon.boss]; // vagues puis boss
+      const monster = JSON.parse(JSON.stringify(MONSTERS[sequence[0]]));
+      return {
+        ...state,
+        combat: {
+          ...state.combat,
+          active: true,
+          zone: null,
+          monsterIndex: 0,
+          currentMonster: monster,
+          playerHp: state.combat.playerMaxHp, // départ à pleins PV, puis aucun soin gratuit
+          dungeon: { id: dungeon.id, waveIndex: 0, total: sequence.length },
+          combatLog: [`⚔️ Vous pénétrez dans ${dungeon.name}!`],
+        },
+        lastDungeonResult: null,
+      };
+    }
+
+    case 'CLEAR_DUNGEON_RESULT':
+      return { ...state, lastDungeonResult: null };
+
     case 'COMBAT_TICK': {
       if (!state.combat.active || !state.combat.currentMonster) return state;
       const combat = { ...state.combat };
@@ -713,6 +744,47 @@ function reducer(state, action) {
         let newInv = { ...newState.inventory };
         monster.drops.forEach(d => { if (Math.random() < d.chance) newInv = addItem(newInv, d.item, d.qty, state.bankSlots); });
         newState.inventory = newInv;
+
+        // ── Mode DONJON : avancer dans les vagues ──────────────────────────
+        if (combat.dungeon) {
+          const dungeon = DUNGEONS.find(d => d.id === combat.dungeon.id);
+          const sequence = [...dungeon.waves, dungeon.boss];
+          const nextWave = combat.dungeon.waveIndex + 1;
+          if (nextWave < sequence.length) {
+            // Vague suivante — pas de soin
+            const nextMonster = JSON.parse(JSON.stringify(MONSTERS[sequence[nextWave]]));
+            const isBoss = nextWave === sequence.length - 1;
+            log.push(isBoss ? `👑 Le boss ${nextMonster.name} apparaît!` : `🌊 Vague ${nextWave + 1}/${sequence.length} — ${nextMonster.name}.`);
+            newState.combat = {
+              ...newState.combat,
+              currentMonster: nextMonster,
+              dungeon: { ...combat.dungeon, waveIndex: nextWave },
+              combatLog: log.slice(-12),
+            };
+            return newState;
+          }
+          // Boss vaincu → donjon terminé
+          const firstTime = ((state.dungeonClears || {})[dungeon.id] || 0) === 0;
+          const gained = [];
+          let dGold = dungeon.reward.gold;
+          (dungeon.reward.drops || []).forEach(d => { newInv = addItem(newInv, d.item, d.qty); gained.push({ item: d.item, qty: d.qty }); });
+          if (firstTime && dungeon.firstClear) {
+            dGold += dungeon.firstClear.gold || 0;
+            (dungeon.firstClear.items || []).forEach(it => { newInv = addItem(newInv, it.item, it.qty); gained.push({ item: it.item, qty: it.qty, unique: true }); });
+          }
+          newState.gold += dGold;
+          newState.inventory = newInv;
+          newState.dungeonClears = { ...(state.dungeonClears || {}), [dungeon.id]: ((state.dungeonClears || {})[dungeon.id] || 0) + 1 };
+          log.push(`🏆 ${dungeon.name} vaincu! +${dGold} or`);
+          newState.combat = {
+            ...newState.combat,
+            active: false, zone: null, currentMonster: null, dungeon: null,
+            playerHp: combat.playerMaxHp, combatLog: log.slice(-12),
+          };
+          newState.lastDungeonResult = { dungeonId: dungeon.id, name: dungeon.name, icon: dungeon.icon, gold: dGold, items: gained, firstTime };
+          return newState;
+        }
+
         const zone = combat.zone;
         const nextIdx = (combat.monsterIndex + 1) % zone.monsters.length;
         const nextKey = zone.monsters[nextIdx];
@@ -747,11 +819,11 @@ function reducer(state, action) {
       }
 
       if (newHp <= 0) {
-        log.push('💔 Vous êtes vaincu! Retour en zone sécurisée.');
+        log.push(combat.dungeon ? '💔 Vaincu dans le donjon! Il faudra recommencer.' : '💔 Vous êtes vaincu! Retour en zone sécurisée.');
         return {
           ...state,
           inventory: autoEatInv,
-          combat: { ...combat, active: false, zone: null, currentMonster: null, playerHp: combat.playerMaxHp, combatLog: log.slice(-10) },
+          combat: { ...combat, active: false, zone: null, currentMonster: null, dungeon: null, playerHp: combat.playerMaxHp, combatLog: log.slice(-10) },
         };
       }
 
@@ -759,7 +831,7 @@ function reducer(state, action) {
     }
 
     case 'STOP_COMBAT':
-      return { ...state, combat: { ...state.combat, active: false, zone: null, currentMonster: null, playerHp: state.combat.playerMaxHp } };
+      return { ...state, combat: { ...state.combat, active: false, zone: null, currentMonster: null, dungeon: null, playerHp: state.combat.playerMaxHp } };
 
     case 'UPGRADE_ASTRO_NODE': {
       const { constellationId, nodeId } = action;
@@ -1046,7 +1118,7 @@ function reducer(state, action) {
           active: false, zone: null, monsterIndex: 0, currentMonster: null,
           playerHp: ps.maxHp, playerMaxHp: ps.maxHp,
           playerAttack: ps.attack, playerDefense: ps.defense,
-          attackStyle: 'melee', equipment: freshEquip, autoEatFood: null, combatLog: [],
+          attackStyle: 'melee', equipment: freshEquip, autoEatFood: null, dungeon: null, combatLog: [],
         },
         companions:        keptCompanion ? [keptCompanion] : [],
         ownedBoosters:     {},
@@ -1055,6 +1127,8 @@ function reducer(state, action) {
         upgrades:              {},
         mastery:               {},
         goldUpgrades:          {}, // l'or reset → la Trésorerie aussi (puits d'or à chaque run)
+        dungeonClears:         {},
+        lastDungeonResult:     null,
         lastOpenedCompanion:   null,
         lastExpeditionResult:  null,
       };

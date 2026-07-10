@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useGame } from '../state/GameContext';
+import { DUNGEONS, MONSTERS, ITEMS } from '../data/gameData';
 
 // Les 3 portes du hub des donjons.
 const DOORS = [
@@ -37,13 +39,13 @@ const DOORS = [
   },
 ];
 
-export default function DonjonsView() {
+export default function DonjonsView({ onEnter }) {
   const [openDoor, setOpenDoor] = useState(null);
   const [hovered, setHovered] = useState(null);
 
   if (openDoor) {
     const door = DOORS.find(d => d.id === openDoor);
-    return <DoorRoom door={door} onBack={() => setOpenDoor(null)} />;
+    return <DoorRoom door={door} onBack={() => setOpenDoor(null)} onEnter={onEnter} />;
   }
 
   return (
@@ -151,7 +153,7 @@ export default function DonjonsView() {
 }
 
 // ─── Pièce derrière une porte ────────────────────────────────────────────────
-function DoorRoom({ door, onBack }) {
+function DoorRoom({ door, onBack, onEnter }) {
   return (
     <div>
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '18px' }}>
@@ -165,38 +167,62 @@ function DoorRoom({ door, onBack }) {
         </span>
       </div>
 
-      {door.id === 'epreuves' ? <EpreuvesRoom door={door} /> : <ComingSoon door={door} />}
+      {door.id === 'epreuves' ? <EpreuvesRoom door={door} onEnter={onEnter} /> : <ComingSoon door={door} />}
     </div>
   );
 }
 
-// Porte 1 — squelette jouable minimal (contenu placeholder)
-function EpreuvesRoom({ door }) {
-  const dungeons = [
-    { id: 'ph1', name: 'Bosquet Corrompu', waves: 5, boss: 'Ronce Ancienne',  req: 'Combat niv. 10', reward: 'Arme unique (placeholder)' },
-    { id: 'ph2', name: 'Grotte des Murmures', waves: 8, boss: 'Golem de Sève', req: 'Combat niv. 25', reward: 'Armure unique (placeholder)' },
-    { id: 'ph3', name: 'Cœur Calcifié', waves: 12, boss: 'Gardien Pétrifié', req: 'Combat niv. 45', reward: 'Amulette unique (placeholder)' },
-  ];
+// Porte 1 — Les Épreuves : liste de donjons jouables
+function EpreuvesRoom({ door, onEnter }) {
+  const { state } = useGame();
+  const combatLevel = state.skills['combat']?.level || 1;
+  const clears = state.dungeonClears || {};
+  const inCombat = state.combat?.active;
+
   return (
     <div>
-      <p style={{ fontSize: '13px', color: '#8899aa', marginBottom: '16px', maxWidth: '640px' }}>
-        Chaque épreuve enchaîne plusieurs <strong>vagues</strong> de monstres puis un <strong>boss</strong>, sans
-        soin gratuit entre les vagues — ton équipement et ta nourriture font la différence. Le boss lâche un
-        <strong> équipement unique</strong>. <em>(Système de combat et récompenses en cours de conception —
-        contenu ci-dessous provisoire.)</em>
+      <p style={{ fontSize: '13px', color: '#8899aa', marginBottom: '16px', maxWidth: '660px' }}>
+        Chaque épreuve enchaîne des <strong>vagues</strong> de monstres puis un <strong>boss</strong>, sans
+        soin gratuit entre les vagues — ton équipement et ta nourriture font la différence. Chaque victoire donne
+        des <strong>Fragments d'Épreuve</strong> ; la <strong>première</strong> lâche en plus un <strong>équipement unique</strong>.
       </p>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '12px' }}>
-        {dungeons.map(d => (
-          <div key={d.id} className="card" style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '8px', borderTop: `2px solid ${door.accent}` }}>
-            <div style={{ fontWeight: 700, fontSize: '15px', color: '#e8eef6' }}>{d.name}</div>
-            <div style={{ fontSize: '12px', color: '#8899aa' }}>🌊 {d.waves} vagues · 👑 Boss : {d.boss}</div>
-            <div style={{ fontSize: '12px', color: '#ffab40' }}>🎁 {d.reward}</div>
-            <div style={{ fontSize: '11px', color: '#66788c' }}>🔒 {d.req}</div>
-            <button className="btn btn-gray" style={{ marginTop: '4px', opacity: 0.55 }} disabled>
-              ⚙️ Bientôt jouable
-            </button>
-          </div>
-        ))}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '12px' }}>
+        {DUNGEONS.map(d => {
+          const locked = combatLevel < d.levelRequired;
+          const clearCount = clears[d.id] || 0;
+          const done = clearCount > 0;
+          const bossName = MONSTERS[d.boss]?.name;
+          const uniqueGear = (d.firstClear?.items || []).find(it => ITEMS[it.item]?.equipSlot);
+          const fragQty = (d.reward?.drops || []).reduce((s, x) => s + x.qty, 0);
+          return (
+            <div key={d.id} className="card" style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '8px', cursor: 'default', borderTop: `2px solid ${door.accent}`, opacity: locked ? 0.6 : 1 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span style={{ fontSize: '22px' }}>{d.icon}</span>
+                <span style={{ fontWeight: 700, fontSize: '15px', color: '#e8eef6', flex: 1 }}>{d.name}</span>
+                {done && <span style={{ fontSize: '10px', color: '#66bb6a', border: '1px solid #2d6a2d', borderRadius: '5px', padding: '1px 6px' }}>✓ ×{clearCount}</span>}
+              </div>
+              <div style={{ fontSize: '12px', color: '#8899aa' }}>🌊 {d.waves.length} vagues · 👑 {bossName}</div>
+              <div style={{ fontSize: '12px', color: '#c0ccd8' }}>🔺 {fragQty} Fragment{fragQty > 1 ? 's' : ''} / victoire</div>
+              {uniqueGear && (
+                <div style={{ fontSize: '12px', color: done ? '#66788c' : '#ffab40' }}>
+                  {done ? '✓' : '★'} {ITEMS[uniqueGear.item]?.name} {done ? '(obtenu)' : '(1re victoire)'}
+                </div>
+              )}
+              {locked ? (
+                <div style={{ marginTop: '4px', fontSize: '12px', color: '#f2564a', fontWeight: 700 }}>🔒 Combat niveau {d.levelRequired}</div>
+              ) : (
+                <button
+                  className="btn btn-green"
+                  style={{ marginTop: '4px' }}
+                  disabled={inCombat}
+                  onClick={() => onEnter && onEnter(d.id)}
+                >
+                  {inCombat ? '⚔️ Combat en cours…' : '⚔️ Entrer'}
+                </button>
+              )}
+            </div>
+          );
+        })}
       </div>
     </div>
   );

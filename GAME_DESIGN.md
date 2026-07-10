@@ -157,7 +157,17 @@ FARMING ─► légumes ─► ✗ rien                       (cul-de-sac)
       parcelles par niveau, qui ne se produisait **jamais** — bug latent corrigé)
 
 ### Phase 3 — Contenu endgame
-- [ ] 🟠 **Donjons** (déjà annoncés) : combats à vagues + boss + récompenses uniques
+> **Décision (2026-07-10) — Modèle de combat : reste 100% auto-résolu.** Aucune capacité active.
+> Les seules actions du joueur pendant un combat : **Fuir** et **manger manuellement** (déjà en
+> place). Les donjons s'appuient donc sur le moteur de combat existant, sans refonte.
+- [~] 🟠 **Donjons** (déjà annoncés) : combats à vagues + boss + récompenses uniques
+  - [x] Hub des 3 portes (Épreuves / Siège / Abîme), intégré à l'onglet Combat.
+  - [x] **Porte 1 « Les Épreuves »** : 3 donjons (`DUNGEONS`) = vagues + boss, réutilise le moteur
+        de combat (`START_DUNGEON`, branche donjon dans `COMBAT_TICK`). Rejouable (farm des
+        `fragment_epreuve`), gear unique placeholder garanti à la 1re victoire (`firstClear`),
+        modale de butin. Pas de soin entre vagues. Reset au prestige.
+  - [ ] Porte 2 « Le Siège » (bloquée : nécessite compagnons au combat)
+  - [ ] Porte 3 « L'Abîme » (vagues infinies + monnaie spéciale)
 - [ ] 🟡 Zones combat/expédition 6-10, paliers de récolte au-delà, tier gear post-divin
 - [ ] 🟡 **Compagnons en combat** (équipe de soutien) → lier gacha ↔ combat
 
@@ -192,3 +202,5 @@ FARMING ─► légumes ─► ✗ rien                       (cul-de-sac)
 | 2026-07-10 | **Phase 2 — Puits d'or durable (Trésorerie)** : `GOLD_UPGRADES` (5 amélios à coût exponentiel) greffées dans `getAscBonus` (1 seul point d'intégration → profite à récolte/combat/XP/or/vitesse). Vue 🏦 `TresorerieView`, action `BUY_GOLD_UPGRADE`, reset à l'évolution. Build + validation OK. |
 | 2026-07-10 | **Capacité d'inventaire déplacée** de la Boutique vers la Trésorerie (achat en or répétable → sa place logique), désormais à coût croissant (100→23k or, 20→220 empl.). Effet à valeur directe (`effect: 'bankSlots'`) géré hors multiplicateurs. Migration des saves (emplacements existants → niveaux). |
 | 2026-07-10 | **Banque pleine = voiding** (style Melvor) : `addItem(inv, id, qty, bankSlots)` jette tout gain **farmé** d'un type absent quand la banque est pleine (les types présents s'empilent toujours). Appliqué à récolte/fruits/agriculture/combat/expéditions/hors-ligne ; crafts & achats restent illimités. Avertissement UI dans l'inventaire. Crée une pression « vendre ou agrandir » → soutient l'économie/puits d'or. 8 tests logiques OK. |
+| 2026-07-10 | **Design** : passe design globale (relief/halo/mouvement via classes partagées), typo Cinzel + Quicksand, hub des 3 portes des donjons (dans l'onglet Combat). Décision : **combat reste 100% auto-résolu** (fuir + manger manuel uniquement). |
+| 2026-07-11 | **Phase 3 — Porte 1 « Les Épreuves »** : 3 donjons vagues+boss (`DUNGEONS`), moteur réutilisé (`START_DUNGEON`, branche donjon `COMBAT_TICK`), matériau `fragment_epreuve` + gear placeholder post-divin, rejouable, modale de butin, reset au prestige. Build + validation OK. |

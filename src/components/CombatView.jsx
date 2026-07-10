@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useGame } from '../state/GameContext';
-import { COMBAT_ZONES, MONSTERS, ITEMS, SHOP_ITEMS, FOOD_ITEMS } from '../data/gameData';
+import { COMBAT_ZONES, MONSTERS, DUNGEONS, ITEMS, SHOP_ITEMS, FOOD_ITEMS } from '../data/gameData';
 import DonjonsView from './DonjonsView';
 
 const DIFF_STYLE = {
@@ -25,12 +25,24 @@ export default function CombatView() {
   const [activeTab, setActiveTab] = useState('equipement');
   const [openSlot, setOpenSlot]   = useState(null);
 
+  // Après une victoire de donjon, revenir à l'onglet Donjons (le combat actif se ferme).
+  useEffect(() => { if (state.lastDungeonResult) setActiveTab('donjons'); }, [state.lastDungeonResult]);
+
   if (!skill) return null;
 
   const handleStartZone = (zone) => {
     dispatch({ type: 'START_COMBAT', zoneId: zone.id });
     setActiveTab('active');
   };
+
+  const startDungeon = (id) => {
+    dispatch({ type: 'START_DUNGEON', dungeonId: id });
+    setActiveTab('active');
+  };
+
+  // Contexte d'affichage quand un donjon est en cours.
+  const dg    = combat.dungeon ? DUNGEONS.find(d => d.id === combat.dungeon.id) : null;
+  const dgSeq = dg ? [...dg.waves, dg.boss] : null;
 
   const equippedFor = (slot) => {
     const id = combat.equipment?.[slot];
@@ -133,7 +145,7 @@ export default function CombatView() {
       )}
 
       {/* ── DONJONS ── */}
-      {activeTab === 'donjons' && <DonjonsView />}
+      {activeTab === 'donjons' && <DonjonsView onEnter={startDungeon} />}
 
       {/* ── COMBAT ACTIF ── */}
       {activeTab === 'active' && (
@@ -195,7 +207,7 @@ export default function CombatView() {
 
             {/* Center: combat log */}
             <div className="panel">
-              <div className="panel-title">📜 {combat.zone?.name}</div>
+              <div className="panel-title">📜 {dg ? `${dg.icon} ${dg.name}` : combat.zone?.name}</div>
               <div style={{ background:'#111a22', borderRadius:'4px', padding:'10px', height:'280px', overflowY:'auto', fontFamily:'monospace', fontSize:'11px', display:'flex', flexDirection:'column-reverse' }}>
                 {[...(combat.combatLog||[])].reverse().map((line,i) => (
                   <div key={i} style={{ padding:'2px 0', borderBottom:'1px solid #1e2a34', color: i===0 ? '#c0ffc0' : '#556677' }}>
@@ -204,7 +216,9 @@ export default function CombatView() {
                 ))}
               </div>
               <div style={{ marginTop:'10px', textAlign:'center', fontSize:'11px', color:'#8899aa' }}>
-                Zone : {combat.zone?.name} · Monstre {(combat.monsterIndex||0)+1}/{combat.zone?.monsters?.length||0}
+                {dg
+                  ? <>Vague {(combat.dungeon.waveIndex||0)+1}/{combat.dungeon.total}{combat.dungeon.waveIndex === combat.dungeon.total-1 ? ' · 👑 BOSS' : ''}</>
+                  : <>Zone : {combat.zone?.name} · Monstre {(combat.monsterIndex||0)+1}/{combat.zone?.monsters?.length||0}</>}
               </div>
             </div>
 
@@ -231,13 +245,14 @@ export default function CombatView() {
                   <div className="stat-row"><span className="stat-label">✨ XP</span><span className="stat-value">{combat.currentMonster.xp}</span></div>
                   <div className="stat-row"><span className="stat-label">💰 Or</span><span className="stat-value">{combat.currentMonster.gold}</span></div>
                   <div style={{ marginTop:'10px' }}>
-                    <div style={{ fontSize:'10px', color:'#8899aa', marginBottom:'5px', fontWeight:700 }}>LISTE DE ZONE</div>
-                    {combat.zone?.monsters?.map((mKey,i) => {
+                    <div style={{ fontSize:'10px', color:'#8899aa', marginBottom:'5px', fontWeight:700 }}>{dg ? 'VAGUES' : 'LISTE DE ZONE'}</div>
+                    {(dg ? dgSeq : combat.zone?.monsters)?.map((mKey,i) => {
                       const m = MONSTERS[mKey];
-                      const isCurrent = i === combat.monsterIndex;
+                      const isCurrent = dg ? i === combat.dungeon.waveIndex : i === combat.monsterIndex;
+                      const isBoss = dg && i === dgSeq.length - 1;
                       return (
-                        <div key={mKey} style={{ display:'flex', gap:'6px', padding:'4px 6px', marginBottom:'3px', borderRadius:'3px', background: isCurrent ? '#1a3a1a' : 'transparent', border: isCurrent ? '1px solid #2d6a2d' : '1px solid transparent', fontSize:'11px', alignItems:'center' }}>
-                          <span>{m?.icon}</span>
+                        <div key={`${mKey}-${i}`} style={{ display:'flex', gap:'6px', padding:'4px 6px', marginBottom:'3px', borderRadius:'3px', background: isCurrent ? '#1a3a1a' : 'transparent', border: isCurrent ? '1px solid #2d6a2d' : '1px solid transparent', fontSize:'11px', alignItems:'center' }}>
+                          <span>{isBoss ? '👑' : m?.icon}</span>
                           <span style={{ flex:1, color: isCurrent ? '#a0e0a0' : '#667788' }}>{m?.name}</span>
                           {isCurrent && <span style={{ fontSize:'10px', color:'#4caf50' }}>◄</span>}
                         </div>
@@ -251,6 +266,37 @@ export default function CombatView() {
             </div>
           </div>
         )
+      )}
+
+      {/* Résultat de donjon */}
+      {state.lastDungeonResult && (
+        <div className="modal-overlay" onClick={() => dispatch({ type:'CLEAR_DUNGEON_RESULT' })}>
+          <div className="modal" style={{ minWidth:'380px', textAlign:'center' }} onClick={e => e.stopPropagation()}>
+            <div style={{ fontSize:'52px', marginBottom:'4px' }}>{state.lastDungeonResult.icon}</div>
+            <div style={{ fontFamily:"'Cinzel', serif", fontSize:'20px', fontWeight:700, letterSpacing:'.04em' }}>
+              {state.lastDungeonResult.name} vaincu !
+            </div>
+            {state.lastDungeonResult.firstTime && (
+              <div style={{ display:'inline-block', margin:'8px 0', padding:'3px 12px', borderRadius:'99px', fontSize:'11px', fontWeight:700, color:'#ffd700', background:'#2a2600', border:'1px solid #6a5a00' }}>
+                ★ Première victoire
+              </div>
+            )}
+            <div style={{ margin:'12px 0 6px', fontSize:'11px', fontWeight:700, color:'#8899aa', letterSpacing:'1px' }}>BUTIN</div>
+            <div style={{ display:'flex', flexDirection:'column', gap:'6px', marginBottom:'14px' }}>
+              <div style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:'8px', fontSize:'14px', color:'#ffd700' }}>
+                💰 +{state.lastDungeonResult.gold} or
+              </div>
+              {state.lastDungeonResult.items.map((it, i) => (
+                <div key={i} style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:'8px', fontSize:'14px', color: it.unique ? '#ffab40' : '#c0ccd8' }}>
+                  <span style={{ fontSize:'18px' }}>{ITEMS[it.item]?.icon}</span>
+                  <span>{ITEMS[it.item]?.name} ×{it.qty}</span>
+                  {it.unique && <span style={{ fontSize:'10px', color:'#ffab40', border:'1px solid #6a4a00', borderRadius:'5px', padding:'0 5px' }}>UNIQUE</span>}
+                </div>
+              ))}
+            </div>
+            <button className="btn btn-green" style={{ width:'100%' }} onClick={() => dispatch({ type:'CLEAR_DUNGEON_RESULT' })}>Continuer</button>
+          </div>
+        </div>
       )}
     </div>
   );
