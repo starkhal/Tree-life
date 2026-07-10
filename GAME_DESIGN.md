@@ -3,7 +3,7 @@
 > **Document de référence vivant.** On coche les cases au fur et à mesure de l'avancement.
 > Quand une tâche est finie : passer `[ ]` → `[x]`, et ajouter une ligne au *Journal* (§7).
 >
-> **Dernière mise à jour : 2026-07-08**
+> **Dernière mise à jour : 2026-07-10**
 
 **Légende :** `[ ]` à faire · `[x]` fait · 🔴 critique · 🟠 important · 🟡 confort
 
@@ -55,9 +55,9 @@ mécanique ou sans boucle fermée). ~60 % en largeur, ~25 % en profondeur.
 ### Les 3 « trous noirs » à corriger en priorité
 - **🕳️ Gacha décoratif** : les stats atk/def/hp et le rang des compagnons ne sont **jamais lus**.
   Un SSR = un rang D en expédition. `level` figé à 1 (aucune XP compagnon).
-- **🕳️ Agriculture cul-de-sac** : les légumes (`radis/carotte/tomate/herbe_fraiche`) ne sont
-  ingrédients d'**aucune recette**. Les parcelles `herbes` et `arbres` sont définies mais
-  **jamais affichées** (`FarmingView` ne lit que `potagers`).
+- ~~**🕳️ Agriculture cul-de-sac**~~ ✅ **RÉGLÉ (2026-07-10)** : graines achetables en boutique
+  (elles n'avaient aucune source), légumes/herbes consommés par 6 recettes « Cuisine du jardin »,
+  parcelles `herbes`/`arbres` affichées et débloquées par niveau.
 - **🕳️ Prestige punitif** : reset total contre **+1 point plat**. Max **5 points** (6 stades),
   or les 6 bonus coûtent **8 points** → jamais tout débloquable. Aucun *scaling* entre runs.
 
@@ -141,9 +141,15 @@ FARMING ─► légumes ─► ✗ rien                       (cul-de-sac)
       gagner, ×mult actuel→suivant, bouton Prestiger). *(`ascensionPointsForLevels`,
       `permaMultiplier`, `scaledQty` ; 13 tests OK.)*
 - [ ] 🟠 **Puits d'or durables** : upgrades à coût croissant, re-roll compagnon, etc.
-- [ ] 🟠 **Fermer les culs-de-sac** : recettes consommant légumes/herbes + matériaux boutique
-      (`essence_vitale`, `cristal_temporel`, `larme_cosmique`)
-- [ ] 🟡 **Afficher les parcelles `herbes` et `arbres`** dans `FarmingView`
+- [~] 🟠 **Fermer les culs-de-sac** — *farming fait ; matériaux boutique restants* :
+  - [x] Graines de potager/herbes achetables en **boutique** (`isSeed`, packs ×5) → l'agriculture
+        avait des graines sans **aucune source** (ni drop ni achat) : système injouable, corrigé.
+  - [x] **6 recettes « Cuisine du jardin »** consommant légumes (radis/carotte/tomate) et herbes
+        (herbe fraîche/menthe/sauge) → nourriture de combat (25→400 PV). Nouvelle boucle fermée :
+        `boutique → graines → agriculture → légumes/herbes → cuisine → food → combat`.
+  - [ ] Matériaux boutique (`essence_vitale`, `cristal_temporel`, `larme_cosmique`) sans recette
+- [x] 🟡 **Afficher les parcelles `herbes` et `arbres`** dans `FarmingView` (+ déblocage des
+      parcelles par niveau, qui ne se produisait **jamais** — bug latent corrigé)
 
 ### Phase 3 — Contenu endgame
 - [ ] 🟠 **Donjons** (déjà annoncés) : combats à vagues + boss + récompenses uniques
@@ -177,3 +183,4 @@ FARMING ─► légumes ─► ✗ rien                       (cul-de-sac)
 | 2026-07-08 | Bouton dev « Simuler 1h » étendu à tous les timers (expéditions/repos/agriculture). |
 | 2026-07-08 | **Phase 1 — Mastery par action** : maîtrise 0→99 par action (en ligne + hors-ligne), bonus chance de double production, UI barres partout (`MasteryBar`). Build + 10 tests OK. |
 | 2026-07-08 | **Phase 2 — Prestige à scaling** (« les deux ») : points selon l'effort + multiplicateur permanent cumulatif (prod/XP/or via `scaledQty`), prestige répétable au stade max, UI TreeView refaite. Build + 13 tests OK. |
+| 2026-07-10 | **Phase 2 — Cul-de-sac Farming fermé** : graines de potager/herbes achetables en boutique (elles n'avaient **aucune source**), 6 recettes « Cuisine du jardin » consommant légumes/herbes (25→400 PV), parcelles `herbes`/`arbres` affichées, déblocage des parcelles par niveau (bug latent). `FOOD_ITEMS` dérivé de `ITEMS.isFood`. Build OK + validation data (câblage graines/recettes/items). |
