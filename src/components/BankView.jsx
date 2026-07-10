@@ -25,7 +25,7 @@ export default function BankView() {
   return (
     <div>
       <div style={{ marginBottom: '14px' }}>
-        <h2 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '6px' }}>🏦 Banque</h2>
+        <h2 style={{ fontSize: '22px', fontWeight: 700, marginBottom: '6px' }}>🏦 Banque</h2>
         <div style={{ display: 'flex', gap: '16px', fontSize: '12px', color: '#8899aa' }}>
           <span>Espaces : <strong style={{ color: '#c0ccd8' }}>{usedSlots}/{totalSlots}</strong></span>
           <span>Or en banque : <strong style={{ color: '#ffd700' }}>💰 {state.gold}</strong></span>

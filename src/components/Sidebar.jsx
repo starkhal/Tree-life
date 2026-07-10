@@ -14,7 +14,7 @@ export default function Sidebar({ activeView, setActiveView }) {
   const { state } = useGame();
 
   return (
-    <div style={{
+    <div className="sidebar" style={{
       width: '260px',
       minWidth: '260px',
       background: '#1e2533',
@@ -126,7 +126,7 @@ function SidebarItem({ id, icon, img, name, level, active, locked, unlockLevel, 
       <div style={{ flex: 1, overflow: 'hidden' }}>
         <div style={{
           fontSize: '15px',
-          fontWeight: active ? 700 : 500,
+          fontWeight: 700,
           color: active ? '#a0e0a0' : '#c0ccd8',
           whiteSpace: 'nowrap',
           overflow: 'hidden',

@@ -31,7 +31,7 @@ export default function AstrologyView() {
     <div>
       {/* Header */}
       <div style={{ marginBottom:'14px', display:'flex', alignItems:'center', gap:'10px', flexWrap:'wrap' }}>
-        <h2 style={{ fontSize:'16px', fontWeight:700 }}>{skill.icon} Astrologie</h2>
+        <h2 style={{ fontSize:'22px', fontWeight:700 }}>{skill.icon} Astrologie</h2>
         <div style={{ display:'flex', alignItems:'center', gap:'6px', background:'#2a2a1a', border:'1px solid #5a5a2a', borderRadius:'10px', padding:'5px 12px' }}>
           <span style={{ fontSize:'18px' }}>⭐</span>
           <span style={{ fontWeight:700, color:'#ffd700', fontSize:'16px' }}>{stars}</span>

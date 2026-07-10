@@ -30,7 +30,7 @@ export default function CompanionsView() {
     <div>
       {/* Header */}
       <div style={{ marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-        <h2 style={{ fontSize: '16px', fontWeight: 700 }}>🐾 Compagnons</h2>
+        <h2 style={{ fontSize: '22px', fontWeight: 700 }}>🐾 Compagnons</h2>
         <span style={{ background: '#1e2d3e', border: '1px solid #2e3a4e', borderRadius: '10px', padding: '2px 10px', fontSize: '11px', color: '#8899aa' }}>
           {companions.length} compagnon{companions.length !== 1 ? 's' : ''}
         </span>

@@ -8,7 +8,7 @@ export default function TresorerieView() {
   return (
     <div>
       <div style={{ marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-        <h2 style={{ fontSize: '16px', fontWeight: 700 }}>🏦 Trésorerie</h2>
+        <h2 style={{ fontSize: '22px', fontWeight: 700 }}>🏦 Trésorerie</h2>
         <span style={{ fontSize: '12px', color: '#ffd700' }}>💰 {state.gold} or</span>
       </div>
       <div style={{ fontSize: '11px', color: '#556677', fontStyle: 'italic', marginBottom: '16px' }}>

@@ -1,5 +1,17 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+/* Titres de vues — police fantasy Cinzel (les h2 n'ont pas de font-family inline) */
+main h2 {
+  font-family: 'Cinzel', 'Georgia', serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Barre latérale — police arrondie Quicksand (héritée par tous les onglets) */
+.sidebar { font-family: 'Quicksand', 'Segoe UI', sans-serif; }
+/* Le bouton Réinitialiser reste dans la police d'interface neutre */
+.sidebar .btn { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
 :root {
   --bg-dark: #1a2332;
   --bg-card: #252d3d;

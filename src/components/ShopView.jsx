@@ -35,7 +35,7 @@ export default function ShopView() {
   return (
     <div>
       <div style={{ marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-        <h2 style={{ fontSize: '16px', fontWeight: 700 }}>💰 Boutique</h2>
+        <h2 style={{ fontSize: '22px', fontWeight: 700 }}>💰 Boutique</h2>
         <span style={{ fontSize: '12px', color: '#ffd700' }}>💰 {state.gold} or</span>
       </div>
 

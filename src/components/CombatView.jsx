@@ -52,7 +52,7 @@ export default function CombatView() {
     <div onClick={() => setOpenSlot(null)}>
       {/* Header */}
       <div style={{ marginBottom:'12px', display:'flex', alignItems:'center', gap:'10px' }}>
-        <h2 style={{ fontSize:'16px', fontWeight:700 }}>⚔️ Combat</h2>
+        <h2 style={{ fontSize:'22px', fontWeight:700 }}>⚔️ Combat</h2>
         <span className="badge badge-gray">Niveau de combat : {skill.level}</span>
         {combat.active && (
           <button className="btn btn-red" onClick={() => dispatch({ type:'STOP_COMBAT' })}>🚪 Fuir</button>

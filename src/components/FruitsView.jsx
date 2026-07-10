@@ -45,7 +45,7 @@ export default function FruitsView() {
   return (
     <div>
       <div style={{ marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-        <h2 style={{ fontSize: '16px', fontWeight: 700 }}>{skill.icon} {skill.name}</h2>
+        <h2 style={{ fontSize: '22px', fontWeight: 700 }}>{skill.icon} {skill.name}</h2>
         {activeAction && (
           <button className="btn btn-red" onClick={() => dispatch({ type: 'STOP_ACTION', skillId })}>⏹ Arrêter</button>
         )}

@@ -358,7 +358,7 @@ export default function ExpeditionsView() {
     <div>
       {/* Header */}
       <div style={{ marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-        <h2 style={{ fontSize: '16px', fontWeight: 700 }}>🗺️ Expéditions</h2>
+        <h2 style={{ fontSize: '22px', fontWeight: 700 }}>🗺️ Expéditions</h2>
         <span style={{ fontSize: '11px', color: '#667788' }}>
           Niveau {skill.level}/99 &nbsp;·&nbsp; Envoie tes compagnons en mission !
         </span>

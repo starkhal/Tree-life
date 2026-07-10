@@ -26,12 +26,12 @@ export default function InventaireView() {
   return (
     <div>
       <div style={{ marginBottom: '14px' }}>
-        <h2 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '6px' }}>🎒 Inventaire</h2>
-        <div style={{ display: 'flex', gap: '16px', alignItems: 'center', fontSize: '12px', color: '#8899aa' }}>
+        <h2 style={{ fontSize: '22px', fontWeight: 700, marginBottom: '8px' }}>🎒 Inventaire</h2>
+        <div style={{ display: 'flex', gap: '18px', alignItems: 'center', fontSize: '15px', color: '#8899aa' }}>
           <span
             style={{
               display: 'inline-flex', alignItems: 'center', gap: '6px',
-              padding: '3px 11px', borderRadius: '999px', fontWeight: 700,
+              padding: '5px 14px', borderRadius: '999px', fontWeight: 700,
               background: isFull ? '#3a1414' : '#1e2533',
               border: `1px solid ${isFull ? '#7a2a2a' : '#2e3a4e'}`,
               color: isFull ? '#ff6b6b' : '#c0ccd8',

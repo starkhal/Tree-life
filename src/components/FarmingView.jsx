@@ -43,7 +43,7 @@ export default function FarmingView() {
   return (
     <div>
       <div style={{ marginBottom: '12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <h2 style={{ fontSize: '16px', fontWeight: 700 }}>{skill.icon} {skill.name}</h2>
+        <h2 style={{ fontSize: '22px', fontWeight: 700 }}>{skill.icon} {skill.name}</h2>
         {hasGestion && (
           <button className="btn btn-green" onClick={() => dispatch({ type: 'HARVEST_ALL' })}>🌾 Tout récolter</button>
         )}

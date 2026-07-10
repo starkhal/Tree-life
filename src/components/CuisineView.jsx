@@ -48,7 +48,7 @@ export default function CuisineView() {
   return (
     <div>
       <div style={{ marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-        <h2 style={{ fontSize: '16px', fontWeight: 700 }}>{skill.icon} Cuisine</h2>
+        <h2 style={{ fontSize: '22px', fontWeight: 700 }}>{skill.icon} Cuisine</h2>
         <span className="badge badge-gray" style={{ fontSize: '11px' }}>{totalFoodInStock} aliments en stock</span>
       </div>
 

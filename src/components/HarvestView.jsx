@@ -68,7 +68,7 @@ export default function HarvestView({ skillId }) {
   return (
     <div>
       <div style={{ marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-        <h2 style={{ fontSize: '16px', fontWeight: 700 }}>{skill.icon} {skill.name}</h2>
+        <h2 style={{ fontSize: '22px', fontWeight: 700 }}>{skill.icon} {skill.name}</h2>
         {hasDualSlot && (
           <span style={{ fontSize: '10px', background: '#1a3a2a', border: '1px solid #4caf50', borderRadius: '4px', padding: '2px 8px', color: '#4caf50', fontWeight: 700 }}>
             ×2 SLOTS

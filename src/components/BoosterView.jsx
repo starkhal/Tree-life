@@ -16,7 +16,7 @@ export default function BoosterView() {
   return (
     <div>
       <div style={{ marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-        <h2 style={{ fontSize: '16px', fontWeight: 700 }}>🎴 Boosters</h2>
+        <h2 style={{ fontSize: '22px', fontWeight: 700 }}>🎴 Boosters</h2>
       </div>
 
       <div className="tabs">
