@@ -103,8 +103,10 @@ function computeOfflineProgress(state, now) {
       .reduce((s, b) => s + b.mult, 0);
 
     const gain = (item, qty) => {
-      working.inventory = addItem(working.inventory, item, qty);
-      report.itemsGained[item] = (report.itemsGained[item] || 0) + qty;
+      const before = working.inventory[item];
+      working.inventory = addItem(working.inventory, item, qty, working.bankSlots);
+      if (working.inventory[item] !== before) // non jeté par banque pleine
+        report.itemsGained[item] = (report.itemsGained[item] || 0) + qty;
     };
 
     const aId = action.id;
@@ -216,6 +218,11 @@ function initState() {
       if (!parsed.upgrades)          parsed.upgrades          = {};
       if (!parsed.mastery)           parsed.mastery           = {};
       if (!parsed.goldUpgrades)      parsed.goldUpgrades      = {};
+      // Migration : la capacité d'inventaire (ex-boutique) devient une amélioration de Trésorerie.
+      // Reflète les emplacements déjà achetés comme niveaux pour garder coût/affichage cohérents.
+      if (parsed.goldUpgrades.inv_slot === undefined) {
+        parsed.goldUpgrades.inv_slot = Math.max(0, Math.round(((parsed.bankSlots || 20) - 20) / 5));
+      }
       if (parsed.combat && parsed.combat.autoEatFood === undefined) parsed.combat.autoEatFood = null;
       // Migrate: garantit la présence de tous les groupes/parcelles de farming
       if (!parsed.farming) parsed.farming = {};
@@ -297,8 +304,18 @@ function addXp(state, skillId, xp) {
   return { ...state, skills: { ...state.skills, [skillId]: skill } };
 }
 
-function addItem(inventory, itemId, qty) {
+// Ajoute `qty` de `itemId` à l'inventaire.
+// Si `bankSlots` est fourni ET que l'item est d'un type NOUVEAU alors que la banque
+// est pleine (nb de types ≥ bankSlots), le gain est jeté (voided) — comportement
+// « banque pleine » de Melvor. Les types déjà présents s'empilent toujours.
+// Sans `bankSlots` (undefined) : capacité illimitée (crafts, achats, dev…).
+function addItem(inventory, itemId, qty, bankSlots) {
   if (!itemId || qty <= 0) return inventory;
+  if (bankSlots !== undefined
+      && inventory[itemId] === undefined
+      && Object.keys(inventory).length >= bankSlots) {
+    return inventory; // banque pleine → nouveau type jeté
+  }
   return { ...inventory, [itemId]: (inventory[itemId] || 0) + qty };
 }
 
@@ -308,6 +325,7 @@ function getGoldUpgradeBonus(state) {
   const gu = state.goldUpgrades || {};
   const acc = { goldMult: 1, prodMult: 1, xpMult: 1, combatDmgMult: 1, speedMult: 1 };
   for (const u of GOLD_UPGRADES) {
+    if (!u.channel) continue; // ex. inv_slot : effet à valeur directe, pas un multiplicateur
     const lvl = gu[u.id] || 0;
     if (!lvl) continue;
     if (u.channel === 'speedMult') acc.speedMult *= Math.max(0.1, 1 - u.per * lvl); // réduit la durée
@@ -381,9 +399,9 @@ function reducer(state, action) {
           if (activeAction.drop) {
             const extras = applyDropBonus(realSkillId, activeAction.drop, astroBonuses);
             const q = scaledQty(activeAction.drop.qty, ascB.prodMult);
-            newInventory = addItem(newInventory, activeAction.drop.item, q);
-            if (masteryDouble) newInventory = addItem(newInventory, activeAction.drop.item, q);
-            Object.entries(extras).forEach(([item, qty]) => { newInventory = addItem(newInventory, item, qty); });
+            newInventory = addItem(newInventory, activeAction.drop.item, q, state.bankSlots);
+            if (masteryDouble) newInventory = addItem(newInventory, activeAction.drop.item, q, state.bankSlots);
+            Object.entries(extras).forEach(([item, qty]) => { newInventory = addItem(newInventory, item, qty, state.bankSlots); });
           }
           // Drops (multi, fruits) with drop_chance bonus
           if (activeAction.drops) {
@@ -393,8 +411,8 @@ function reducer(state, action) {
             activeAction.drops.forEach(d => {
               if (Math.random() < Math.min(1, d.chance + dropChanceBonus)) {
                 const q = scaledQty(d.qty, ascB.prodMult);
-                newInventory = addItem(newInventory, d.item, q);
-                if (masteryDouble) newInventory = addItem(newInventory, d.item, q);
+                newInventory = addItem(newInventory, d.item, q, state.bankSlots);
+                if (masteryDouble) newInventory = addItem(newInventory, d.item, q, state.bankSlots);
               }
             });
           }
@@ -514,8 +532,7 @@ function reducer(state, action) {
       if (item.isUpgrade && (state.upgrades || {})[item.id]) return state;
       if (item.requires && !(state.upgrades || {})[item.requires]) return state;
       let newState = { ...state, gold: state.gold - item.cost };
-      if (item.id === 'inv_slot')      newState.bankSlots = (newState.bankSlots || 20) + 5;
-      else if (item.id === 'engrais')  newState.inventory = addItem(newState.inventory, 'engrais', 1);
+      if (item.id === 'engrais')       newState.inventory = addItem(newState.inventory, 'engrais', 1);
       else if (item.isSeed)            newState.inventory = addItem(newState.inventory, item.id, item.qty || 1);
       else if (item.isShopMaterial)    newState.inventory = addItem(newState.inventory, item.id, 1);
       else if (item.isUpgrade)         newState.upgrades  = { ...(newState.upgrades || {}), [item.id]: true };
@@ -529,11 +546,14 @@ function reducer(state, action) {
       if (lvl >= u.maxLevel) return state;
       const cost = goldUpgradeCost(u, lvl);
       if (state.gold < cost) return state;
-      return {
+      const next = {
         ...state,
         gold: state.gold - cost,
         goldUpgrades: { ...(state.goldUpgrades || {}), [u.id]: lvl + 1 },
       };
+      // Effets à valeur directe (hors multiplicateurs de getAscBonus)
+      if (u.effect === 'bankSlots') next.bankSlots = (state.bankSlots || 20) + u.per;
+      return next;
     }
 
     case 'SET_AUTO_EAT_FOOD':
@@ -578,7 +598,7 @@ function reducer(state, action) {
       const { patchType, patchId } = action;
       const patch = state.farming[patchType].find(p => p.id === patchId);
       if (!patch?.plant || Date.now() < patch.readyAt) return state;
-      const newInv = addItem(state.inventory, patch.plant.output.item, patch.plant.output.qty);
+      const newInv = addItem(state.inventory, patch.plant.output.item, patch.plant.output.qty, state.bankSlots);
       let newState = addXp({ ...state, inventory: newInv }, 'agriculture', 20);
       const patches = state.farming[patchType].map(p =>
         p.id === patchId ? { ...p, plant: null, readyAt: null, fertilized: false } : p
@@ -691,7 +711,7 @@ function reducer(state, action) {
         let newState = addXp({ ...state, combat: { ...combat, currentMonster: null } }, 'combat', monster.xp);
         newState.gold = (newState.gold || 0) + goldEarned;
         let newInv = { ...newState.inventory };
-        monster.drops.forEach(d => { if (Math.random() < d.chance) newInv = addItem(newInv, d.item, d.qty); });
+        monster.drops.forEach(d => { if (Math.random() < d.chance) newInv = addItem(newInv, d.item, d.qty, state.bankSlots); });
         newState.inventory = newInv;
         const zone = combat.zone;
         const nextIdx = (combat.monsterIndex + 1) % zone.monsters.length;
@@ -927,8 +947,10 @@ function reducer(state, action) {
       const dropsReceived = [];
       zone.drops.forEach(d => {
         if (Math.random() < Math.min(1, d.chance * rewardMult)) {
-          newInv = addItem(newInv, d.item, d.qty);
-          dropsReceived.push({ item: d.item, qty: d.qty });
+          const before = newInv[d.item];
+          newInv = addItem(newInv, d.item, d.qty, state.bankSlots);
+          if (newInv[d.item] !== before) // non jeté par banque pleine
+            dropsReceived.push({ item: d.item, qty: d.qty });
         }
       });
       // XP expéditions

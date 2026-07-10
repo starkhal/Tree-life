@@ -10,6 +10,7 @@ export default function InventaireView() {
   const inventoryEntries = Object.entries(state.inventory).filter(([, qty]) => qty > 0);
   const usedSlots = inventoryEntries.length;
   const totalSlots = state.bankSlots || 20;
+  const isFull = usedSlots >= totalSlots;
 
   const selected = selectedItem ? ITEMS[selectedItem] : null;
   const haveQty = selectedItem ? (state.inventory[selectedItem] || 0) : 0;
@@ -34,9 +35,21 @@ export default function InventaireView() {
         {/* Slot usage bar */}
         <div style={{ marginTop: '6px' }}>
           <div className="progress-bar progress-blue" style={{ height: '4px' }}>
-            <div className="progress-bar-fill" style={{ width: `${(usedSlots / totalSlots) * 100}%` }} />
+            <div className="progress-bar-fill" style={{
+              width: `${Math.min(1, usedSlots / totalSlots) * 100}%`,
+              background: isFull ? '#f44336' : undefined,
+            }} />
           </div>
         </div>
+        {isFull && (
+          <div style={{
+            marginTop: '8px', padding: '7px 12px', fontSize: '12px',
+            color: '#ff9800', background: '#2a1a00', border: '1px solid #6a4a00', borderRadius: '6px',
+          }}>
+            ⚠️ Banque pleine — toute <strong>nouvelle</strong> ressource farmée est jetée. Vends des items
+            ou augmente ta capacité dans la <strong>🏦 Trésorerie</strong>. (Les ressources déjà présentes continuent de s'empiler.)
+          </div>
+        )}
       </div>
 
       <div className="panel-row">

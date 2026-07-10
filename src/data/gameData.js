@@ -698,7 +698,6 @@ export const SHOP_ITEMS = [
   { id: 'cristal_temporel', name: 'Cristal temporel',                 icon: '⌛', cost: 250,   type: 'Matériau exclusif', description: 'Cristal aux propriétés temporelles. Ingrédient de fabrication de haut rang.', isShopMaterial: true },
   { id: 'larme_cosmique',   name: 'Larme cosmique',                   icon: '💧', cost: 800,   type: 'Matériau exclusif', description: 'Substance rarissime d\'origine cosmique. Seuls les plus riches peuvent se l\'offrir.', isShopMaterial: true },
   // ─ Améliorations ─
-  { id: 'inv_slot',         name: 'Inventaire +5 emplacements',       icon: '🎒', cost: 100,   type: 'Amélioration',      description: 'Augmente ta capacité d\'inventaire de 5 emplacements.' },
   { id: 'photo_double',     name: '2 emplacements Photosynthèse',     icon: '☀️', cost: 500,   type: 'Amélioration',      description: 'Farm 2 actions de Photosynthèse simultanément dans des emplacements indépendants.', isUpgrade: true },
   { id: 'auto_cuisine',     name: 'Cuisine automatique',              icon: '🍳', cost: 300,   type: 'Amélioration',      description: 'La cuisine repart automatiquement tant que tu as des ingrédients. Sans cette amélioration, elle s\'arrête après chaque craft.', isUpgrade: true },
   { id: 'gestion_agricole', name: 'Gestion agricole',                 icon: '🌾', cost: 400,   type: 'Amélioration',      description: 'Débloque les boutons "Tout planter" et "Tout récolter" dans l\'Agriculture.', isUpgrade: true },
@@ -712,6 +711,7 @@ export const SHOP_ITEMS = [
 // canal de bonus déjà appliqué partout (voir getAscBonus). Réinitialisées à
 // l'évolution (l'or reset), ce qui en fait un puits d'or à chaque run.
 export const GOLD_UPGRADES = [
+  { id: 'inv_slot',      name: "Capacité d'inventaire", icon: '🎒', effect: 'bankSlots', per: 5, absolute: true, baseCost: 100, growth: 1.15, maxLevel: 40, desc: 'Emplacements de banque (+5 / niveau).', fmt: l => `${20 + 5 * l} emplacements` },
   { id: 'prosperite',    name: 'Prospérité',    icon: '💰', channel: 'goldMult',      per: 0.05,  baseCost: 400,  growth: 1.55, maxLevel: 30, desc: "Butin d'or des monstres.",       fmt: l => `+${l * 5}% or de combat` },
   { id: 'recolte_riche', name: 'Récolte riche', icon: '🌾', channel: 'prodMult',      per: 0.04,  baseCost: 500,  growth: 1.50, maxLevel: 30, desc: 'Quantité produite en récolte.',   fmt: l => `+${l * 4}% production récolte` },
   { id: 'erudition',     name: 'Érudition',     icon: '📚', channel: 'xpMult',        per: 0.03,  baseCost: 600,  growth: 1.55, maxLevel: 30, desc: 'XP gagnée en récolte.',           fmt: l => `+${l * 3}% XP récolte` },

@@ -45,7 +45,7 @@ export default function TresorerieView() {
                 background: '#1a2332', border: '1px solid #2e3a4e', borderRadius: '6px', padding: '6px 10px',
                 fontSize: '12px',
               }}>
-                <span style={{ color: '#66bb6a', fontWeight: 700 }}>{lvl > 0 ? u.fmt(lvl) : '—'}</span>
+                <span style={{ color: '#66bb6a', fontWeight: 700 }}>{(lvl > 0 || u.absolute) ? u.fmt(lvl) : '—'}</span>
                 {!maxed && (
                   <>
                     <span style={{ color: '#556677' }}>→</span>

@@ -24,7 +24,7 @@ const CATEGORIES = [
     id: 'ameliorations',
     label: '⚙️ Améliorations permanentes',
     desc: 'Déverrouillées pour toute la partie. Réinitialisées lors d\'une évolution.',
-    ids: ['inv_slot', 'photo_double', 'auto_cuisine', 'gestion_agricole', 'auto_eat_1', 'auto_eat_2', 'auto_eat_3'],
+    ids: ['photo_double', 'auto_cuisine', 'gestion_agricole', 'auto_eat_1', 'auto_eat_2', 'auto_eat_3'],
   },
 ];
 
@@ -59,7 +59,6 @@ export default function ShopView() {
                 // Stock / info label
                 const stockLabel =
                   item.id === 'engrais'   ? `Stock actuel : ${state.inventory['engrais'] || 0}` :
-                  item.id === 'inv_slot'  ? `Actuel : ${state.bankSlots || 20} emplacements` :
                   item.isSeed             ? `Stock : ${state.inventory[item.id] || 0} graines` :
                   item.isShopMaterial     ? `Stock : ${state.inventory[item.id] || 0}` :
                   null;
