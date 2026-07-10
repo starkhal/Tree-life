@@ -4,6 +4,7 @@ import { SECTIONS } from '../data/gameData';
 const NAV_ITEMS = {
   arbre:      { name: 'Mon Arbre',  icon: '🌳' },
   magasin:    { name: 'Boutique',   icon: '💰' },
+  tresorerie: { name: 'Trésorerie', icon: '🏦' },
   inventaire: { name: 'Inventaire', icon: '🎒' },
   booster:    { name: 'Boosters',   icon: '🎴' },
   compagnons: { name: 'Compagnons', icon: '🐾' },

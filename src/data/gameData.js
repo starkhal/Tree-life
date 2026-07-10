@@ -53,7 +53,7 @@ export const SKILLS = {
 };
 
 export const SECTIONS = [
-  { id: 'navigation',   label: 'NAVIGATION',  items: ['arbre', 'magasin', 'inventaire', 'booster', 'compagnons'] },
+  { id: 'navigation',   label: 'NAVIGATION',  items: ['arbre', 'magasin', 'tresorerie', 'inventaire', 'booster', 'compagnons'] },
   { id: 'combat',       label: 'COMBAT',      items: ['combat', 'expeditions'] },
   { id: 'recolte',      label: 'RÉCOLTE',     items: ['photosynthese', 'racines', 'branches', 'floraison', 'fruits'] },
   { id: 'fabrication',  label: 'FABRICATION', items: ['sylviculture', 'botanique', 'runologie', 'cuisine'] },
@@ -706,6 +706,23 @@ export const SHOP_ITEMS = [
   { id: 'auto_eat_2',       name: 'Auto-manger II',                   icon: '🍗', cost: 500,   type: 'Amélioration',      description: 'Déclenche l\'auto-manger à 35% PV au lieu de 20%. Requiert Auto-manger I.', isUpgrade: true, requires: 'auto_eat_1' },
   { id: 'auto_eat_3',       name: 'Auto-manger III',                  icon: '🥩', cost: 1000,  type: 'Amélioration',      description: 'Déclenche l\'auto-manger à 45% PV au lieu de 35%. Requiert Auto-manger II.', isUpgrade: true, requires: 'auto_eat_2' },
 ];
+
+// ─── TRÉSORERIE — améliorations dorées (puits d'or durable) ─────────────────
+// Achetables à répétition, coût exponentiel. Chaque niveau ajoute `per` à un
+// canal de bonus déjà appliqué partout (voir getAscBonus). Réinitialisées à
+// l'évolution (l'or reset), ce qui en fait un puits d'or à chaque run.
+export const GOLD_UPGRADES = [
+  { id: 'prosperite',    name: 'Prospérité',    icon: '💰', channel: 'goldMult',      per: 0.05,  baseCost: 400,  growth: 1.55, maxLevel: 30, desc: "Butin d'or des monstres.",       fmt: l => `+${l * 5}% or de combat` },
+  { id: 'recolte_riche', name: 'Récolte riche', icon: '🌾', channel: 'prodMult',      per: 0.04,  baseCost: 500,  growth: 1.50, maxLevel: 30, desc: 'Quantité produite en récolte.',   fmt: l => `+${l * 4}% production récolte` },
+  { id: 'erudition',     name: 'Érudition',     icon: '📚', channel: 'xpMult',        per: 0.03,  baseCost: 600,  growth: 1.55, maxLevel: 30, desc: 'XP gagnée en récolte.',           fmt: l => `+${l * 3}% XP récolte` },
+  { id: 'fureur',        name: 'Fureur',        icon: '⚔️', channel: 'combatDmgMult', per: 0.04,  baseCost: 800,  growth: 1.60, maxLevel: 30, desc: 'Dégâts infligés en combat.',      fmt: l => `+${l * 4}% dégâts combat` },
+  { id: 'cadence',       name: 'Cadence',       icon: '⚡', channel: 'speedMult',     per: 0.015, baseCost: 1200, growth: 1.70, maxLevel: 20, desc: "Vitesse des actions de récolte/craft.", fmt: l => `-${(l * 1.5).toFixed(1)}% temps d'action` },
+];
+
+// Coût du PROCHAIN niveau (level = niveau actuel déjà possédé).
+export function goldUpgradeCost(u, level) {
+  return Math.floor(u.baseCost * Math.pow(u.growth, level));
+}
 
 // ─── COMPANIONS & GACHA ─────────────────────────────────────────────────────
 

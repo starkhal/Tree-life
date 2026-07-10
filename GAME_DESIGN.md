@@ -84,7 +84,8 @@ FARMING ─► légumes ─► ✗ rien                       (cul-de-sac)
 ```
 
 **Deux failles d'économie :**
-1. **L'or n'a pas de puits durable** (~2 900 d'or pour tout acheter une fois, puis inutile).
+1. ~~**L'or n'a pas de puits durable**~~ ✅ **RÉGLÉ (2026-07-10)** : la **Trésorerie** (améliorations
+   dorées à coût exponentiel, cf. §6) absorbe l'or en continu et à chaque run.
 2. **Le combat est semi-fermé** (on crafte pour combattre, on combat pour crafter) — il manque
    une raison *externe* de combattre.
 
@@ -140,7 +141,11 @@ FARMING ─► légumes ─► ✗ rien                       (cul-de-sac)
       prod/XP/or (survit aux resets). Prestige **répétable** au stade max. UI TreeView (points à
       gagner, ×mult actuel→suivant, bouton Prestiger). *(`ascensionPointsForLevels`,
       `permaMultiplier`, `scaledQty` ; 13 tests OK.)*
-- [ ] 🟠 **Puits d'or durables** : upgrades à coût croissant, re-roll compagnon, etc.
+- [x] 🟠 **Puits d'or durables** : **Trésorerie** (`GOLD_UPGRADES`) — 5 améliorations dorées
+      achetables en continu à **coût exponentiel** (`baseCost·growth^niveau`), chacune ajoutant à
+      un canal de `getAscBonus` (or combat / prod récolte / XP récolte / dégâts combat / vitesse).
+      Réinitialisées à l'évolution → **puits d'or renouvelé à chaque run**. Vue dédiée 🏦 +
+      `BUY_GOLD_UPGRADE`. Coût nivMax ~10⁸ or (runway quasi-infini). Build + validation OK.
 - [~] 🟠 **Fermer les culs-de-sac** — *farming fait ; matériaux boutique restants* :
   - [x] Graines de potager/herbes achetables en **boutique** (`isSeed`, packs ×5) → l'agriculture
         avait des graines sans **aucune source** (ni drop ni achat) : système injouable, corrigé.
@@ -184,3 +189,4 @@ FARMING ─► légumes ─► ✗ rien                       (cul-de-sac)
 | 2026-07-08 | **Phase 1 — Mastery par action** : maîtrise 0→99 par action (en ligne + hors-ligne), bonus chance de double production, UI barres partout (`MasteryBar`). Build + 10 tests OK. |
 | 2026-07-08 | **Phase 2 — Prestige à scaling** (« les deux ») : points selon l'effort + multiplicateur permanent cumulatif (prod/XP/or via `scaledQty`), prestige répétable au stade max, UI TreeView refaite. Build + 13 tests OK. |
 | 2026-07-10 | **Phase 2 — Cul-de-sac Farming fermé** : graines de potager/herbes achetables en boutique (elles n'avaient **aucune source**), 6 recettes « Cuisine du jardin » consommant légumes/herbes (25→400 PV), parcelles `herbes`/`arbres` affichées, déblocage des parcelles par niveau (bug latent). `FOOD_ITEMS` dérivé de `ITEMS.isFood`. Build OK + validation data (câblage graines/recettes/items). |
+| 2026-07-10 | **Phase 2 — Puits d'or durable (Trésorerie)** : `GOLD_UPGRADES` (5 amélios à coût exponentiel) greffées dans `getAscBonus` (1 seul point d'intégration → profite à récolte/combat/XP/or/vitesse). Vue 🏦 `TresorerieView`, action `BUY_GOLD_UPGRADE`, reset à l'évolution. Build + validation OK. |

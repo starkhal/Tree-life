@@ -12,6 +12,7 @@ import InventaireView from './components/InventaireView';
 import BotaniqueView from './components/BotaniqueView';
 import RunologieView from './components/RunologieView';
 import ShopView from './components/ShopView';
+import TresorerieView from './components/TresorerieView';
 import LockedSkillView from './components/LockedSkillView';
 import BoosterView from './components/BoosterView';
 import CompanionsView from './components/CompanionsView';
@@ -29,6 +30,7 @@ function MainView({ view }) {
   if (view === 'arbre') return <TreeView />;
   if (view === 'inventaire') return <InventaireView />;
   if (view === 'magasin') return <ShopView />;
+  if (view === 'tresorerie') return <TresorerieView />;
   if (view === 'booster') return <BoosterView />;
   if (view === 'compagnons') return <CompanionsView />;
   if (view === 'expeditions') return <ExpeditionsView />;

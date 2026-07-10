@@ -8,6 +8,7 @@ import {
   COMPANION_MAX_LEVEL, companionXpToNext, expeditionModifiers,
   masteryLevelFromXp, masteryDoubleChance,
   permaMultiplier, ascensionPointsForLevels, scaledQty,
+  GOLD_UPGRADES, goldUpgradeCost,
 } from '../data/gameData';
 
 const GameContext = createContext(null);
@@ -214,6 +215,7 @@ function initState() {
       if (!parsed.allocatedBonuses)  parsed.allocatedBonuses  = {};
       if (!parsed.upgrades)          parsed.upgrades          = {};
       if (!parsed.mastery)           parsed.mastery           = {};
+      if (!parsed.goldUpgrades)      parsed.goldUpgrades      = {};
       if (parsed.combat && parsed.combat.autoEatFood === undefined) parsed.combat.autoEatFood = null;
       // Migrate: garantit la présence de tous les groupes/parcelles de farming
       if (!parsed.farming) parsed.farming = {};
@@ -271,6 +273,7 @@ function initState() {
     allocatedBonuses:      {},
     upgrades:              {},
     mastery:               {},
+    goldUpgrades:          {},
   };
 }
 
@@ -299,17 +302,32 @@ function addItem(inventory, itemId, qty) {
   return { ...inventory, [itemId]: (inventory[itemId] || 0) + qty };
 }
 
+// ─── TRÉSORERIE HELPER ───────────────────────────────────────────────────────
+// Agrège les niveaux d'améliorations dorées en multiplicateurs par canal.
+function getGoldUpgradeBonus(state) {
+  const gu = state.goldUpgrades || {};
+  const acc = { goldMult: 1, prodMult: 1, xpMult: 1, combatDmgMult: 1, speedMult: 1 };
+  for (const u of GOLD_UPGRADES) {
+    const lvl = gu[u.id] || 0;
+    if (!lvl) continue;
+    if (u.channel === 'speedMult') acc.speedMult *= Math.max(0.1, 1 - u.per * lvl); // réduit la durée
+    else acc[u.channel] *= 1 + u.per * lvl;
+  }
+  return acc;
+}
+
 // ─── ASCENSION HELPER ────────────────────────────────────────────────────────
 function getAscBonus(state) {
   const ab = state.allocatedBonuses || {};
   const perma = permaMultiplier(state.totalAscensionPoints); // multiplicateur permanent cumulatif
+  const g = getGoldUpgradeBonus(state); // améliorations dorées (Trésorerie)
   return {
-    speedMult:      ab.recolte_acceleree ? 0.75 : 1,
-    xpMult:         (ab.apprenti_beni     ? 1.5 : 1) * perma,
-    goldMult:       (ab.marchand_prospere ? 1.5 : 1) * perma,
-    prodMult:       perma,
+    speedMult:      (ab.recolte_acceleree ? 0.75 : 1) * g.speedMult,
+    xpMult:         (ab.apprenti_beni     ? 1.5 : 1) * perma * g.xpMult,
+    goldMult:       (ab.marchand_prospere ? 1.5 : 1) * perma * g.goldMult,
+    prodMult:       perma * g.prodMult,
     farmTimeMult:   ab.jardinier_expert  ? 0.7  : 1,
-    combatDmgMult:  ab.guerrier_ne       ? 1.5  : 1,
+    combatDmgMult:  (ab.guerrier_ne       ? 1.5  : 1) * g.combatDmgMult,
     keepCompanion:  !!ab.lien_ancestral,
   };
 }
@@ -502,6 +520,20 @@ function reducer(state, action) {
       else if (item.isShopMaterial)    newState.inventory = addItem(newState.inventory, item.id, 1);
       else if (item.isUpgrade)         newState.upgrades  = { ...(newState.upgrades || {}), [item.id]: true };
       return newState;
+    }
+
+    case 'BUY_GOLD_UPGRADE': {
+      const u = GOLD_UPGRADES.find(x => x.id === action.id);
+      if (!u) return state;
+      const lvl = (state.goldUpgrades || {})[u.id] || 0;
+      if (lvl >= u.maxLevel) return state;
+      const cost = goldUpgradeCost(u, lvl);
+      if (state.gold < cost) return state;
+      return {
+        ...state,
+        gold: state.gold - cost,
+        goldUpgrades: { ...(state.goldUpgrades || {}), [u.id]: lvl + 1 },
+      };
     }
 
     case 'SET_AUTO_EAT_FOOD':
@@ -1000,6 +1032,7 @@ function reducer(state, action) {
         companionRest:     {},
         upgrades:              {},
         mastery:               {},
+        goldUpgrades:          {}, // l'or reset → la Trésorerie aussi (puits d'or à chaque run)
         lastOpenedCompanion:   null,
         lastExpeditionResult:  null,
       };
