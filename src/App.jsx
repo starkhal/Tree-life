@@ -84,7 +84,7 @@ export default function App() {
           flex: 1,
           overflowY: 'auto',
           padding: '16px',
-          background: '#1a2332',
+          background: 'transparent',
         }}>
           <MainView view={activeView} />
         </main>

@@ -88,8 +88,11 @@ export default function DonjonsView() {
                 boxShadow: `0 0 20px ${door.accent}`,
                 transition: 'width 0.3s ease',
                 opacity: 0.8,
+                zIndex: 0,
               }} />
 
+              {/* Contenu (icône + texte) au-dessus de la fente lumineuse */}
+              <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
               <div style={{
                 fontSize: '80px', marginBottom: '18px',
                 filter: isHover ? `drop-shadow(0 0 16px ${door.glow})` : 'none',
@@ -99,6 +102,15 @@ export default function DonjonsView() {
                 {door.icon}
               </div>
 
+              {/* Plaque opaque : masque le trait lumineux derrière le texte */}
+              <div style={{
+                background: 'rgba(8,11,16,0.82)',
+                backdropFilter: 'blur(4px)',
+                border: '1px solid rgba(255,255,255,0.07)',
+                borderRadius: '12px',
+                padding: '16px 18px',
+                display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%',
+              }}>
               <h2 style={{ fontSize: '26px', fontWeight: 800, color: '#e8eef6', marginBottom: '8px' }}>
                 {door.name}
               </h2>
@@ -127,6 +139,8 @@ export default function DonjonsView() {
                 color: isHover ? door.accent : '#66788c', transition: 'color 0.2s',
               }}>
                 {isHover ? '▶ Franchir la porte' : 'Cliquer pour entrer'}
+              </div>
+              </div>
               </div>
             </div>
           );
