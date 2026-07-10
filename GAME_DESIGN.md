@@ -3,9 +3,34 @@
 > **Document de référence vivant.** On coche les cases au fur et à mesure de l'avancement.
 > Quand une tâche est finie : passer `[ ]` → `[x]`, et ajouter une ligne au *Journal* (§7).
 >
-> **Dernière mise à jour : 2026-07-10**
+> **Dernière mise à jour : 2026-07-11**
 
 **Légende :** `[ ]` à faire · `[x]` fait · 🔴 critique · 🟠 important · 🟡 confort
+
+---
+
+## 0. 🔖 Reprise rapide (lire en priorité en début de session)
+
+**Dernière session : 2026-07-11.** Grosse session : farming, économie, donjons, refonte visuelle.
+
+### ✅ Sur `main` (poussé sur GitHub — `starkhal/Tree-life`)
+- **Farming** : cul-de-sac fermé (graines en boutique, recettes « Cuisine du jardin », parcelles herbes/arbres).
+- **Économie** : **Trésorerie** (puits d'or durable, 5 amélios à coût exponentiel) + capacité d'inventaire déplacée dedans + **banque pleine = voiding** des ressources farmées.
+- **Donjons** : hub des **3 portes** (Épreuves / Siège / Abîme) dans l'onglet Combat. **Porte 1 « Les Épreuves » jouable** (vagues + boss, `DUNGEONS`, matériau `fragment_epreuve` + gear placeholder, rejouable).
+- **Design** : passe visuelle globale (relief/halo/mouvement), typo **Cinzel** (titres) + **Quicksand** (sidebar).
+- **Combat** : refonte visuelle — zones en accordéon (monstres + drops %), écran de combat en **2 panneaux** (arbre / ennemi). Reste **100% auto-résolu** (fuir + manger manuel).
+
+### 🌿 En attente sur la branche `combat-types` (NON mergée — à valider visuellement)
+- **Triangle de types Foudre ⚡ / Eau 💧 / Terre ⛰️** : armes & monstres typés, avantage = +30 % dégâts infligés / −25 % subis. UI complète (badges, avantage en combat, type conseillé par donjon, légende).
+- **Pour reprendre** : `git checkout combat-types` → `npm run dev` → tester en combat → si OK : `git checkout main && git merge combat-types`. Sinon ajuster (magnitude `TYPE_ADV`, thème des armes).
+
+### ▶️ Prochaine étape décidée : **l'ÉQUIPEMENT**
+- Piste privilégiée : **tier « post-divin » craftable** avec les `fragment_epreuve` (Sylvi/Botanique/Runologie gagnent un palier) — remplace les placeholders de donjon.
+- Autres pistes : typer tout le gear de façon cohérente, styles d'attaque (`melee/range` inutilisés), vérifier les effets d'amulettes.
+- Portes 2 (Siège + compagnons) & 3 (Abîme + monnaie) : **plus tard**.
+
+### ⚙️ Lancer / valider
+`npm run dev` → http://localhost:5173/ · `npm run build` avant de conclure · DevPanel pour ajouter niveaux/ressources.
 
 ---
 
@@ -204,3 +229,5 @@ FARMING ─► légumes ─► ✗ rien                       (cul-de-sac)
 | 2026-07-10 | **Banque pleine = voiding** (style Melvor) : `addItem(inv, id, qty, bankSlots)` jette tout gain **farmé** d'un type absent quand la banque est pleine (les types présents s'empilent toujours). Appliqué à récolte/fruits/agriculture/combat/expéditions/hors-ligne ; crafts & achats restent illimités. Avertissement UI dans l'inventaire. Crée une pression « vendre ou agrandir » → soutient l'économie/puits d'or. 8 tests logiques OK. |
 | 2026-07-10 | **Design** : passe design globale (relief/halo/mouvement via classes partagées), typo Cinzel + Quicksand, hub des 3 portes des donjons (dans l'onglet Combat). Décision : **combat reste 100% auto-résolu** (fuir + manger manuel uniquement). |
 | 2026-07-11 | **Phase 3 — Porte 1 « Les Épreuves »** : 3 donjons vagues+boss (`DUNGEONS`), moteur réutilisé (`START_DUNGEON`, branche donjon `COMBAT_TICK`), matériau `fragment_epreuve` + gear placeholder post-divin, rejouable, modale de butin, reset au prestige. Build + validation OK. |
+| 2026-07-11 | **Refonte visuelle du combat** : zones en accordéon (détail monstres + drops % sur place), écran de combat en 2 grands panneaux (arbre / ennemi, sans log central), retour à l'Équipement en fin de combat sans victoire. Mergé sur `main`. |
+| 2026-07-11 | **Triangle de types (Foudre/Eau/Terre)** — *branche `combat-types`, non mergée* : `COMBAT_TYPES`, `typeAdvantage`, avantage ±30/25 % dans `COMBAT_TICK`, types sur armes/monstres/boss, `TypeBadge`, UI combat + donjons + légende. À valider visuellement puis merger. |
