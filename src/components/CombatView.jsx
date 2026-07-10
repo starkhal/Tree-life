@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useGame } from '../state/GameContext';
 import { COMBAT_ZONES, MONSTERS, DUNGEONS, ITEMS, SHOP_ITEMS, FOOD_ITEMS } from '../data/gameData';
 import DonjonsView from './DonjonsView';
@@ -24,9 +24,17 @@ export default function CombatView() {
   const combat  = state.combat;
   const [activeTab, setActiveTab] = useState('equipement');
   const [openSlot, setOpenSlot]   = useState(null);
+  const [expandedZone, setExpandedZone] = useState(null);
 
   // Après une victoire de donjon, revenir à l'onglet Donjons (le combat actif se ferme).
   useEffect(() => { if (state.lastDungeonResult) setActiveTab('donjons'); }, [state.lastDungeonResult]);
+
+  // Toute fin de combat SANS victoire (fuite ou défaite) → retour à l'Équipement.
+  const prevActive = useRef(combat.active);
+  useEffect(() => {
+    if (prevActive.current && !combat.active && !state.lastDungeonResult) setActiveTab('equipement');
+    prevActive.current = combat.active;
+  }, [combat.active, state.lastDungeonResult]);
 
   if (!skill) return null;
 
@@ -82,12 +90,18 @@ export default function CombatView() {
 
       {/* ── ZONES ── */}
       {activeTab === 'zones' && (
-        <div style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:'10px' }}>
+        <div style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:'10px', alignItems:'start' }}>
           {COMBAT_ZONES.map(zone => {
             const locked    = skill.level < zone.levelRequired;
             const diffStyle = DIFF_STYLE[zone.difficulty] || {};
+            const expanded  = expandedZone === zone.id;
             return (
-              <div key={zone.id} className={`card ${locked ? 'locked' : ''}`} style={{ padding:'12px' }}>
+              <div
+                key={zone.id}
+                className={`card ${locked ? 'locked' : ''}`}
+                style={{ padding:'12px', gridColumn: expanded ? '1 / -1' : 'auto' }}
+                onClick={() => setExpandedZone(expanded ? null : zone.id)}
+              >
                 <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'8px' }}>
                   <span style={{ fontSize:'28px' }}>{zone.icon}</span>
                   <span style={{ ...diffStyle, borderRadius:'8px', padding:'2px 8px', fontSize:'10px', fontWeight:700 }}>
@@ -100,8 +114,20 @@ export default function CombatView() {
                 </div>
                 {locked
                   ? <div style={{ fontSize:'11px', color:'#f44336' }}>🔒 Niveau {zone.levelRequired} requis</div>
-                  : <button className="btn btn-green" style={{ width:'100%', fontSize:'11px' }} onClick={() => handleStartZone(zone)}>⚔️ Entrer</button>
+                  : <div style={{ fontSize:'11px', color:'#66bb6a', fontWeight:700 }}>{expanded ? '▾ Masquer' : 'Cliquer pour voir monstres & butin ▸'}</div>
                 }
+
+                {expanded && (
+                  <div onClick={e => e.stopPropagation()} style={{ marginTop:'12px', paddingTop:'12px', borderTop:'1px solid var(--border)' }}>
+                    {!locked && (
+                      <button className="btn btn-green" style={{ marginBottom:'14px' }} onClick={() => { handleStartZone(zone); setExpandedZone(null); }}>
+                        ⚔️ Entrer dans la zone
+                      </button>
+                    )}
+                    <div style={{ fontSize:'11px', fontWeight:700, color:'#8899aa', letterSpacing:'1px', marginBottom:'10px' }}>MONSTRES &amp; BUTIN</div>
+                    <ZoneMonsters zone={zone} />
+                  </div>
+                )}
               </div>
             );
           })}
@@ -158,41 +184,46 @@ export default function CombatView() {
             </button>
           </div>
         ) : (
-          <div style={{ display:'grid', gridTemplateColumns:'240px 1fr 240px', gap:'12px' }}>
+          <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'16px', height:'calc(100vh - 210px)', minHeight:'460px' }}>
 
-            {/* Left: player stats + food */}
-            <div style={{ display:'flex', flexDirection:'column', gap:'10px' }}>
-              <div className="panel">
-                <div className="panel-title">👤 Vous</div>
-                <div style={{ textAlign:'center', marginBottom:'10px' }}>
-                  <PlayerTree hp={combat.playerHp} maxHp={combat.playerMaxHp} />
-                  <div style={{ fontSize:'12px', fontWeight:700, marginTop:'4px' }}>Niveau {skill.level}</div>
-                </div>
-                <div style={{ marginBottom:'10px' }}>
-                  <div style={{ display:'flex', justifyContent:'space-between', fontSize:'11px', marginBottom:'3px' }}>
-                    <span>❤️ PV</span>
-                    <span style={{ color:'#f44336', fontWeight:700 }}>{combat.playerHp}/{combat.playerMaxHp}</span>
-                  </div>
-                  <div className="progress-bar progress-red">
-                    <div className="progress-bar-fill" style={{ width:`${(combat.playerHp/combat.playerMaxHp)*100}%` }}/>
-                  </div>
-                </div>
-                <div className="stat-row"><span className="stat-label">⚔️ Attaque</span><span className="stat-value">{combat.playerAttack}</span></div>
-                <div className="stat-row"><span className="stat-label">🛡️ Défense</span><span className="stat-value">{combat.playerDefense}</span></div>
+            {/* ── VOUS (l'arbre) ── */}
+            <div className="panel" style={{ display:'flex', flexDirection:'column', boxShadow:'var(--shadow-1), inset 0 0 70px rgba(76,175,80,0.10)' }}>
+              <div className="panel-title">👤 Vous — Niveau {skill.level}</div>
+              <div style={{ display:'flex', alignItems:'center', justifyContent:'center', height:'150px', flexShrink:0 }}>
+                <div style={{ transform:'scale(2.3)' }}><PlayerTree hp={combat.playerHp} maxHp={combat.playerMaxHp} /></div>
               </div>
-              <div className="panel">
-                <div className="panel-title">🍽️ Manger</div>
+              <div style={{ marginBottom:'12px' }}>
+                <div style={{ display:'flex', justifyContent:'space-between', fontSize:'13px', marginBottom:'5px' }}>
+                  <span>❤️ PV</span>
+                  <span style={{ color:'#f2564a', fontWeight:700 }}>{combat.playerHp}/{combat.playerMaxHp}</span>
+                </div>
+                <div className="progress-bar progress-green" style={{ height:'14px' }}>
+                  <div className="progress-bar-fill" style={{ width:`${(combat.playerHp/combat.playerMaxHp)*100}%` }}/>
+                </div>
+              </div>
+              <div style={{ display:'flex', gap:'8px', marginBottom:'14px' }}>
+                <div style={{ flex:1, textAlign:'center', background:'rgba(0,0,0,0.22)', borderRadius:'8px', padding:'8px' }}>
+                  <div style={{ fontSize:'11px', color:'#8899aa' }}>⚔️ Attaque</div>
+                  <div style={{ fontSize:'19px', fontWeight:700, color:'#ff8a65' }}>{combat.playerAttack}</div>
+                </div>
+                <div style={{ flex:1, textAlign:'center', background:'rgba(0,0,0,0.22)', borderRadius:'8px', padding:'8px' }}>
+                  <div style={{ fontSize:'11px', color:'#8899aa' }}>🛡️ Défense</div>
+                  <div style={{ fontSize:'19px', fontWeight:700, color:'#64b5f6' }}>{combat.playerDefense}</div>
+                </div>
+              </div>
+              <div style={{ fontSize:'11px', fontWeight:700, color:'#8899aa', letterSpacing:'1px', marginBottom:'6px' }}>🍽️ MANGER</div>
+              <div style={{ flex:1, overflowY:'auto', minHeight:0 }}>
                 {FOOD_ITEMS.map(id => {
                   const qty  = state.inventory[id] || 0;
                   const item = ITEMS[id];
                   if (!item || qty === 0) return null;
                   return (
-                    <div key={id} style={{ display:'flex', alignItems:'center', gap:'6px', padding:'4px 0', fontSize:'12px' }}>
+                    <div key={id} style={{ display:'flex', alignItems:'center', gap:'6px', padding:'5px 0', fontSize:'12px' }}>
                       <span style={{ fontSize:'18px' }}>{item.icon}</span>
                       <span style={{ flex:1 }}>{item.name}</span>
                       <span style={{ color:'#66bb6a', fontSize:'11px' }}>❤️+{item.hpRestore}</span>
                       <span style={{ color:'#ffd700', fontSize:'11px', minWidth:'24px' }}>×{qty}</span>
-                      <button className="btn btn-green" style={{ fontSize:'10px', padding:'2px 7px' }}
+                      <button className="btn btn-green" style={{ fontSize:'10px', padding:'3px 9px' }}
                         onClick={() => dispatch({ type:'EAT_FOOD', itemId: id })}>
                         Manger
                       </button>
@@ -200,61 +231,67 @@ export default function CombatView() {
                   );
                 })}
                 {FOOD_ITEMS.every(id => !state.inventory[id]) && (
-                  <p style={{ fontSize:'11px', color:'#445566' }}>Aucun aliment.</p>
+                  <p style={{ fontSize:'11px', color:'#445566' }}>Aucun aliment. Cuisine des plats pour survivre.</p>
                 )}
               </div>
             </div>
 
-            {/* Center: combat log */}
-            <div className="panel">
-              <div className="panel-title">📜 {dg ? `${dg.icon} ${dg.name}` : combat.zone?.name}</div>
-              <div style={{ background:'#111a22', borderRadius:'4px', padding:'10px', height:'280px', overflowY:'auto', fontFamily:'monospace', fontSize:'11px', display:'flex', flexDirection:'column-reverse' }}>
-                {[...(combat.combatLog||[])].reverse().map((line,i) => (
-                  <div key={i} style={{ padding:'2px 0', borderBottom:'1px solid #1e2a34', color: i===0 ? '#c0ffc0' : '#556677' }}>
-                    {line}
-                  </div>
-                ))}
+            {/* ── ENNEMI ── */}
+            <div className="panel" style={{ display:'flex', flexDirection:'column', boxShadow:'var(--shadow-1), inset 0 0 70px rgba(244,67,54,0.11)' }}>
+              <div className="panel-title" style={{ display:'flex', justifyContent:'space-between', alignItems:'center' }}>
+                <span>{dg ? `${dg.icon} ${dg.name}` : `${combat.zone?.icon||'👾'} ${combat.zone?.name||'Ennemi'}`}</span>
+                <span style={{ fontSize:'11px', fontWeight:700, color:'#8899aa' }}>
+                  {dg
+                    ? <>Vague {(combat.dungeon.waveIndex||0)+1}/{combat.dungeon.total}{combat.dungeon.waveIndex === combat.dungeon.total-1 ? ' · 👑' : ''}</>
+                    : <>{(combat.monsterIndex||0)+1}/{combat.zone?.monsters?.length||0}</>}
+                </span>
               </div>
-              <div style={{ marginTop:'10px', textAlign:'center', fontSize:'11px', color:'#8899aa' }}>
-                {dg
-                  ? <>Vague {(combat.dungeon.waveIndex||0)+1}/{combat.dungeon.total}{combat.dungeon.waveIndex === combat.dungeon.total-1 ? ' · 👑 BOSS' : ''}</>
-                  : <>Zone : {combat.zone?.name} · Monstre {(combat.monsterIndex||0)+1}/{combat.zone?.monsters?.length||0}</>}
-              </div>
-            </div>
-
-            {/* Right: monster */}
-            <div className="panel">
-              <div className="panel-title">👾 Ennemi</div>
               {combat.currentMonster ? (
                 <>
-                  <div style={{ textAlign:'center', marginBottom:'10px' }}>
-                    <div style={{ fontSize:'42px', marginBottom:'3px' }}>{combat.currentMonster.icon}</div>
-                    <div style={{ fontWeight:700, fontSize:'13px' }}>{combat.currentMonster.name}</div>
-                  </div>
-                  <div style={{ marginBottom:'10px' }}>
-                    <div style={{ display:'flex', justifyContent:'space-between', fontSize:'11px', marginBottom:'3px' }}>
-                      <span>❤️ PV</span>
-                      <span style={{ color:'#f44336', fontWeight:700 }}>{combat.currentMonster.hp}/{combat.currentMonster.maxHp}</span>
+                  <div style={{ display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', height:'150px', flexShrink:0 }}>
+                    <div style={{ fontSize:'82px', lineHeight:1, filter:'drop-shadow(0 5px 12px rgba(0,0,0,0.45))' }}>{combat.currentMonster.icon}</div>
+                    <div style={{ fontWeight:700, fontSize:'16px', marginTop:'8px' }}>
+                      {combat.currentMonster.isBoss && '👑 '}{combat.currentMonster.name}
                     </div>
-                    <div className="progress-bar progress-red">
+                  </div>
+                  <div style={{ marginBottom:'12px' }}>
+                    <div style={{ display:'flex', justifyContent:'space-between', fontSize:'13px', marginBottom:'5px' }}>
+                      <span>❤️ PV</span>
+                      <span style={{ color:'#f2564a', fontWeight:700 }}>{combat.currentMonster.hp}/{combat.currentMonster.maxHp}</span>
+                    </div>
+                    <div className="progress-bar progress-red" style={{ height:'14px' }}>
                       <div className="progress-bar-fill" style={{ width:`${(combat.currentMonster.hp/combat.currentMonster.maxHp)*100}%` }}/>
                     </div>
                   </div>
-                  <div className="stat-row"><span className="stat-label">⚔️ Attaque</span><span className="stat-value">{combat.currentMonster.attack}</span></div>
-                  <div className="stat-row"><span className="stat-label">🛡️ Défense</span><span className="stat-value">{combat.currentMonster.defense}</span></div>
-                  <div className="stat-row"><span className="stat-label">✨ XP</span><span className="stat-value">{combat.currentMonster.xp}</span></div>
-                  <div className="stat-row"><span className="stat-label">💰 Or</span><span className="stat-value">{combat.currentMonster.gold}</span></div>
-                  <div style={{ marginTop:'10px' }}>
-                    <div style={{ fontSize:'10px', color:'#8899aa', marginBottom:'5px', fontWeight:700 }}>{dg ? 'VAGUES' : 'LISTE DE ZONE'}</div>
+                  <div style={{ display:'flex', gap:'8px', marginBottom:'14px' }}>
+                    <div style={{ flex:1, textAlign:'center', background:'rgba(0,0,0,0.22)', borderRadius:'8px', padding:'7px' }}>
+                      <div style={{ fontSize:'10px', color:'#8899aa' }}>⚔️</div>
+                      <div style={{ fontSize:'16px', fontWeight:700 }}>{combat.currentMonster.attack}</div>
+                    </div>
+                    <div style={{ flex:1, textAlign:'center', background:'rgba(0,0,0,0.22)', borderRadius:'8px', padding:'7px' }}>
+                      <div style={{ fontSize:'10px', color:'#8899aa' }}>🛡️</div>
+                      <div style={{ fontSize:'16px', fontWeight:700 }}>{combat.currentMonster.defense}</div>
+                    </div>
+                    <div style={{ flex:1, textAlign:'center', background:'rgba(0,0,0,0.22)', borderRadius:'8px', padding:'7px' }}>
+                      <div style={{ fontSize:'10px', color:'#8899aa' }}>✨</div>
+                      <div style={{ fontSize:'16px', fontWeight:700 }}>{combat.currentMonster.xp}</div>
+                    </div>
+                    <div style={{ flex:1, textAlign:'center', background:'rgba(0,0,0,0.22)', borderRadius:'8px', padding:'7px' }}>
+                      <div style={{ fontSize:'10px', color:'#8899aa' }}>💰</div>
+                      <div style={{ fontSize:'16px', fontWeight:700, color:'#ffd700' }}>{combat.currentMonster.gold}</div>
+                    </div>
+                  </div>
+                  <div style={{ fontSize:'11px', fontWeight:700, color:'#8899aa', letterSpacing:'1px', marginBottom:'6px' }}>{dg ? 'VAGUES' : 'MONSTRES DE LA ZONE'}</div>
+                  <div style={{ flex:1, overflowY:'auto', minHeight:0 }}>
                     {(dg ? dgSeq : combat.zone?.monsters)?.map((mKey,i) => {
                       const m = MONSTERS[mKey];
                       const isCurrent = dg ? i === combat.dungeon.waveIndex : i === combat.monsterIndex;
                       const isBoss = dg && i === dgSeq.length - 1;
                       return (
-                        <div key={`${mKey}-${i}`} style={{ display:'flex', gap:'6px', padding:'4px 6px', marginBottom:'3px', borderRadius:'3px', background: isCurrent ? '#1a3a1a' : 'transparent', border: isCurrent ? '1px solid #2d6a2d' : '1px solid transparent', fontSize:'11px', alignItems:'center' }}>
+                        <div key={`${mKey}-${i}`} style={{ display:'flex', gap:'6px', padding:'5px 8px', marginBottom:'3px', borderRadius:'6px', background: isCurrent ? 'rgba(76,175,80,0.14)' : 'transparent', border: isCurrent ? '1px solid #2d6a2d' : '1px solid transparent', fontSize:'12px', alignItems:'center' }}>
                           <span>{isBoss ? '👑' : m?.icon}</span>
                           <span style={{ flex:1, color: isCurrent ? '#a0e0a0' : '#667788' }}>{m?.name}</span>
-                          {isCurrent && <span style={{ fontSize:'10px', color:'#4caf50' }}>◄</span>}
+                          {isCurrent && <span style={{ fontSize:'10px', color:'#4caf50' }}>◄ en cours</span>}
                         </div>
                       );
                     })}
@@ -658,6 +695,41 @@ function SlotCard({ slot, label, icon, equipped, equipable, dispatch, isOpen, on
 }
 
 // ── Small player tree (in combat view) ─────────────────────────────────────
+// ── Grille des monstres d'une zone + leurs drops (% de chance) ──────────────
+function ZoneMonsters({ zone }) {
+  return (
+    <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(260px, 1fr))', gap:'10px' }}>
+      {zone.monsters.map(mKey => {
+        const m = MONSTERS[mKey];
+        if (!m) return null;
+        return (
+          <div key={mKey} style={{ background:'rgba(0,0,0,0.22)', border:'1px solid var(--border)', borderRadius:'8px', padding:'12px' }}>
+            <div style={{ display:'flex', alignItems:'center', gap:'10px', marginBottom:'10px' }}>
+              <span style={{ fontSize:'32px' }}>{m.icon}</span>
+              <div>
+                <div style={{ fontWeight:700, fontSize:'14px' }}>{m.name}</div>
+                <div style={{ fontSize:'11px', color:'#8899aa' }}>❤️ {m.maxHp} · ⚔️ {m.attack} · 🛡️ {m.defense} · ✨ {m.xp} · 💰 {m.gold}</div>
+              </div>
+            </div>
+            <div style={{ fontSize:'10px', fontWeight:700, color:'#66788c', letterSpacing:'0.5px', marginBottom:'6px' }}>DROPS</div>
+            {(m.drops && m.drops.length) ? m.drops.map((d,i) => {
+              const it = ITEMS[d.item];
+              const pct = Math.round(d.chance * 100);
+              return (
+                <div key={i} style={{ display:'flex', alignItems:'center', gap:'8px', padding:'4px 0', fontSize:'12px' }}>
+                  <span style={{ fontSize:'16px' }}>{it?.icon || '❓'}</span>
+                  <span style={{ flex:1 }}>{it?.name || d.item}{d.qty > 1 ? ` ×${d.qty}` : ''}</span>
+                  <span style={{ fontFamily:'monospace', fontWeight:700, color: pct >= 50 ? '#66bb6a' : pct >= 20 ? '#ffab40' : '#8899aa' }}>{pct}%</span>
+                </div>
+              );
+            }) : <div style={{ fontSize:'11px', color:'#556677' }}>Aucun butin.</div>}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function PlayerTree({ hp, maxHp }) {
   const pct = maxHp > 0 ? hp/maxHp : 1;
   const col = pct > 0.6 ? '#2d8a2d' : pct > 0.3 ? '#8a6a2d' : '#8a2d2d';
