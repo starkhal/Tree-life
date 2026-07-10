@@ -1,0 +1,179 @@
+# 🌳 Evolution Tree — Game Design & Feuille de Route
+
+> **Document de référence vivant.** On coche les cases au fur et à mesure de l'avancement.
+> Quand une tâche est finie : passer `[ ]` → `[x]`, et ajouter une ligne au *Journal* (§7).
+>
+> **Dernière mise à jour : 2026-07-08**
+
+**Légende :** `[ ]` à faire · `[x]` fait · 🔴 critique · 🟠 important · 🟡 confort
+
+---
+
+## 1. Positionnement
+
+Idle / incrémental de type *skilling*, clone assumé de **Melvor Idle**, thème du manhwa
+*Evolution Begins With A Big Tree*. Le joueur **est** un arbre qui monte 13 compétences en
+parallèle, récolte, fabrique, combat, collectionne des compagnons (gacha), les envoie en
+expédition, et « évolue » (prestige).
+
+**État actuel** : socle **très large mais peu profond**. Tous les systèmes d'un gros idle
+sont présents en surface, mais beaucoup sont des **coquilles** (jolies, sans impact
+mécanique ou sans boucle fermée). ~60 % en largeur, ~25 % en profondeur.
+
+---
+
+## 2. Objectif du jeu
+
+| Horizon | Objectif joueur | État |
+|---|---|---|
+| **Court terme** (secondes) | Lancer une action, encaisser la ressource | ✅ En place |
+| **Moyen terme** (session) | Monter un skill, débloquer un palier, crafter, battre une zone, tirer un compagnon | ⚠️ Peu guidé |
+| **Long terme** (méta) | Cumuler les niveaux totaux → **Évoluer** → grimper les 6 stades → **Arbre Cosmique** | ⚠️ Punitif & plafonné |
+
+**Condition de « victoire » implicite** : atteindre le **Stade 6 / Arbre Cosmique** (somme de
+1000 niveaux). Après : plus aucun contenu.
+
+🔴 **Problème d'objectif** : le fantasme narratif est *montré* (6 images d'arbre) mais jamais
+*raconté*. Aucune intro, aucune quête, aucun premier objectif fléché.
+
+---
+
+## 3. Mécaniques — catalogue & verdict
+
+| Système | Rôle économique | Profondeur | Verdict |
+|---|---|---|---|
+| **Récolte** (photo, racines, branches, floraison, fruits) | Source primaire de matières | Moyenne (9 paliers) | ✅ Colonne vertébrale |
+| **Craft** (sylvi, botanique, runologie, cuisine) | Matières → gear/food | Moyenne | ✅ Bien tiéré |
+| **Combat** | Or + drops + XP combat | Faible (auto-résolu) | ⚠️ Sans décision |
+| **Astrologie** (constellations + arbre) | Buffs de récolte | Moyenne (33 nœuds) | ⚠️ Effets fantômes restants |
+| **Agriculture** | Duplique fruits/légumes | Très faible | 🔴 Cul-de-sac |
+| **Gacha / Compagnons** | Collection | Nulle mécaniquement | 🔴 Coquille vide |
+| **Expéditions** | Or + drops idle | Faible | 🔴 Indépendant du compagnon |
+| **Boutique** | Puits d'or + upgrades | Faible | ⚠️ Se tarit vite |
+| **Prestige / Ascension** | Méta-progression | Faible | 🔴 Punitif, plafonné, sans scaling |
+
+### Les 3 « trous noirs » à corriger en priorité
+- **🕳️ Gacha décoratif** : les stats atk/def/hp et le rang des compagnons ne sont **jamais lus**.
+  Un SSR = un rang D en expédition. `level` figé à 1 (aucune XP compagnon).
+- **🕳️ Agriculture cul-de-sac** : les légumes (`radis/carotte/tomate/herbe_fraiche`) ne sont
+  ingrédients d'**aucune recette**. Les parcelles `herbes` et `arbres` sont définies mais
+  **jamais affichées** (`FarmingView` ne lit que `potagers`).
+- **🕳️ Prestige punitif** : reset total contre **+1 point plat**. Max **5 points** (6 stades),
+  or les 6 bonus coûtent **8 points** → jamais tout débloquable. Aucun *scaling* entre runs.
+
+---
+
+## 4. Boucles & économie
+
+**Boucle cœur (fonctionne bien) :**
+```
+Action de récolte → ressources → craft → meilleur gear/food
+        ↑                                       ↓
+        └──────── XP → niveaux → paliers ───────┘
+```
+
+**Flux économique :**
+```
+RÉCOLTE ─► matières ─► CRAFT ─► gear ─► COMBAT ─► or + drops
+   │                      │                          │
+   │                      └► food ─► COMBAT (heal)   │
+   ▼                                                 ▼
+ASTRO (buffs)                                  BOUTIQUE (or → upgrades, se tarit)
+GACHA ─► compagnons ─► EXPÉDITIONS ─► or + drops   (boucle isolée)
+FARMING ─► légumes ─► ✗ rien                       (cul-de-sac)
+```
+
+**Deux failles d'économie :**
+1. **L'or n'a pas de puits durable** (~2 900 d'or pour tout acheter une fois, puis inutile).
+2. **Le combat est semi-fermé** (on crafte pour combattre, on combat pour crafter) — il manque
+   une raison *externe* de combattre.
+
+---
+
+## 5. Diagnostic
+
+**✅ Forces**
+- Architecture data-driven exemplaire (ajout de contenu = éditer `gameData.js`).
+- DA cohérente et soignée.
+- Ampleur : 13 skills, 5 zones, 24 compagnons, 33 nœuds astro.
+- Boucle cœur récolte→craft→XP satisfaisante.
+
+**🔴 Failles structurelles (par impact)**
+1. **Pas de progression hors-ligne** — la feature qui *définit* le genre idle.
+2. **Systèmes en silos** — gacha, expéditions, farming ne nourrissent presque rien.
+3. **Coquilles vides** — compagnons, mastery (`masteryXp` inutilisé), styles d'attaque
+   (`melee/range` inutilisés), effets astro fantômes, matériaux boutique sans recette, donjons.
+4. **Prestige non gratifiant**.
+5. **Zéro onboarding / feedback méta** — pas de tuto, stats, achievements, notifications.
+
+---
+
+## 6. Feuille de route
+
+### ✅ Déjà fait (corrections — session du 2026-07-08)
+- [x] 🔴 Bonus de production astral réparés (`applyDropBonus` : cumul + fraction probabiliste)
+- [x] 🟠 `TICK` court-circuité au repos (fin du re-render global permanent)
+- [x] 🟠 Horloge locale `useTicker` sur Agriculture + Expéditions (barres fluides malgré le TICK en veille)
+- [x] 🟡 Autosave réparé (ref + interval monté une fois + `beforeunload`)
+- [x] 🟡 Crash `setOpenResult` supprimé à l'ouverture de booster
+
+### Phase 1 — Rendre vivant l'existant *(meilleur ROI)*
+- [x] 🔴 **Progression hors-ligne** : au chargement, crédite les cycles manqués de l'action
+      active (récolte/craft/cuisine/astro), cap 12 h, + récap `<OfflineModal>`. Expéditions &
+      parcelles étaient déjà résolues au timestamp → juste signalées dans le récap.
+      *(`computeOfflineProgress` dans GameContext ; 13 tests unitaires OK.)*
+- [x] 🔴 **Compagnons utiles** : puissance (stats effectives) vs `recommendedPower` de zone →
+      `rewardMult` ×0.5→×2.0 (or + drops) et `durationMult` ×1.0→×0.5. **XP compagnon** gagnée
+      par expédition → niveau (cap 20, +8 %/niv des stats de base). UI : stats effectives +
+      barre d'XP (CompanionsView), aperçu puissance/récompense dans le sélecteur (ExpeditionsView).
+      *(`companionStats/Power`, `expeditionModifiers`, `companionXpToNext` ; 13 tests OK.)*
+- [x] 🟠 **Mastery** (par action, style Melvor) : chaque action/recette a sa maîtrise 0→99
+      (`state.mastery[skill][action]`), gagnée à chaque cycle (en ligne **et** hors-ligne).
+      Bonus = **chance de double production** (0.5 %→50 %). UI : barre de maîtrise sur chaque
+      carte de récolte/fruits + `<MasteryBar>` dans les vues de craft/cuisine.
+      *(`masteryLevelFromXp/DoubleChance` ; 10 tests OK.)*
+- [ ] 🟠 **Effets astro fantômes** : implémenter `rare_chance`, `rarity_up`, `passive`, `secret`
+
+### Phase 2 — Économie & prestige
+- [x] 🔴 **Prestige à scaling** (modèle « les deux ») : points = `max(1, ⌊niveaux/100⌋)`
+      (récompense l'effort) **+** multiplicateur permanent cumulatif `×(1 + 0.10·points)` sur
+      prod/XP/or (survit aux resets). Prestige **répétable** au stade max. UI TreeView (points à
+      gagner, ×mult actuel→suivant, bouton Prestiger). *(`ascensionPointsForLevels`,
+      `permaMultiplier`, `scaledQty` ; 13 tests OK.)*
+- [ ] 🟠 **Puits d'or durables** : upgrades à coût croissant, re-roll compagnon, etc.
+- [ ] 🟠 **Fermer les culs-de-sac** : recettes consommant légumes/herbes + matériaux boutique
+      (`essence_vitale`, `cristal_temporel`, `larme_cosmique`)
+- [ ] 🟡 **Afficher les parcelles `herbes` et `arbres`** dans `FarmingView`
+
+### Phase 3 — Contenu endgame
+- [ ] 🟠 **Donjons** (déjà annoncés) : combats à vagues + boss + récompenses uniques
+- [ ] 🟡 Zones combat/expédition 6-10, paliers de récolte au-delà, tier gear post-divin
+- [ ] 🟡 **Compagnons en combat** (équipe de soutien) → lier gacha ↔ combat
+
+### Phase 4 — Rétention & méta
+- [ ] 🟠 **Achievements / codex** (attraper les 24 compagnons, maxer un skill, jalons de stade)
+- [ ] 🟡 **Écran de statistiques** (temps réel, ressources cumulées, drops rares)
+- [ ] 🟡 Objectifs / événements quotidiens
+
+### Phase 5 — Onboarding & polish
+- [ ] 🟠 **Intro narrative** + premier objectif fléché
+- [ ] 🟡 **Juice** : toasts level-up, flash drop légendaire, son
+- [ ] 🟡 **Robustesse save** : versioning + export/import
+- [ ] 🟡 Écran de réglages
+
+**Chemin critique conseillé vers une v1.0 :**
+`Offline progress → Compagnons utiles → Prestige à scaling → Puits d'or → Donjons → Onboarding`
+
+---
+
+## 7. Journal des modifications
+
+| Date | Fait |
+|---|---|
+| 2026-07-08 | Création du document. Corrections : astro prod, TICK au repos, `useTicker`, autosave, crash booster. |
+| 2026-07-08 | **Phase 1 — Progression hors-ligne** implémentée (`computeOfflineProgress`, `lastSaved`, `CLEAR_OFFLINE_REPORT`, `OfflineModal`). Build + 13 tests OK. |
+| 2026-07-08 | Bouton dev « ⏪ Simuler 1h d'absence » + réparation du bouton Reset (garde `__EVOTREE_NOSAVE__`). |
+| 2026-07-08 | **Phase 1 — Compagnons utiles** : puissance→récompenses/durée d'expédition, XP & niveaux compagnon (cap 20, +8 %/niv), UI stats effectives + aperçu. Build + 13 tests OK. |
+| 2026-07-08 | Bouton dev « Simuler 1h » étendu à tous les timers (expéditions/repos/agriculture). |
+| 2026-07-08 | **Phase 1 — Mastery par action** : maîtrise 0→99 par action (en ligne + hors-ligne), bonus chance de double production, UI barres partout (`MasteryBar`). Build + 10 tests OK. |
+| 2026-07-08 | **Phase 2 — Prestige à scaling** (« les deux ») : points selon l'effort + multiplicateur permanent cumulatif (prod/XP/or via `scaledQty`), prestige répétable au stade max, UI TreeView refaite. Build + 13 tests OK. |
