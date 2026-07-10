@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { useGame } from '../state/GameContext';
-import { COMBAT_ZONES, MONSTERS, DUNGEONS, ITEMS, SHOP_ITEMS, FOOD_ITEMS } from '../data/gameData';
+import { COMBAT_ZONES, MONSTERS, DUNGEONS, ITEMS, SHOP_ITEMS, FOOD_ITEMS, COMBAT_TYPES, typeAdvantage } from '../data/gameData';
 import DonjonsView from './DonjonsView';
+import TypeBadge from './TypeBadge';
 
 const DIFF_STYLE = {
   Facile:    { background: '#1a3a1a', color: '#4caf50', border: '1px solid #2d6a2d' },
@@ -51,6 +52,9 @@ export default function CombatView() {
   // Contexte d'affichage quand un donjon est en cours.
   const dg    = combat.dungeon ? DUNGEONS.find(d => d.id === combat.dungeon.id) : null;
   const dgSeq = dg ? [...dg.waves, dg.boss] : null;
+
+  // Type de combat du joueur = type de l'arme équipée.
+  const playerWeaponType = ITEMS[combat.equipment?.weapon]?.combatType || null;
 
   const equippedFor = (slot) => {
     const id = combat.equipment?.[slot];
@@ -166,6 +170,7 @@ export default function CombatView() {
               upgrades={state.upgrades || {}}
               dispatch={dispatch}
             />
+            <TypeTriangleLegend />
           </div>
         </div>
       )}
@@ -191,6 +196,11 @@ export default function CombatView() {
               <div className="panel-title">👤 Vous — Niveau {skill.level}</div>
               <div style={{ display:'flex', alignItems:'center', justifyContent:'center', height:'150px', flexShrink:0 }}>
                 <div style={{ transform:'scale(2.3)' }}><PlayerTree hp={combat.playerHp} maxHp={combat.playerMaxHp} /></div>
+              </div>
+              <div style={{ textAlign:'center', marginBottom:'12px' }}>
+                {playerWeaponType
+                  ? <TypeBadge type={playerWeaponType} size="lg" />
+                  : <span style={{ fontSize:'11px', color:'#8899aa' }}>⚪ Arme sans type</span>}
               </div>
               <div style={{ marginBottom:'12px' }}>
                 <div style={{ display:'flex', justifyContent:'space-between', fontSize:'13px', marginBottom:'5px' }}>
@@ -252,6 +262,10 @@ export default function CombatView() {
                     <div style={{ fontSize:'82px', lineHeight:1, filter:'drop-shadow(0 5px 12px rgba(0,0,0,0.45))' }}>{combat.currentMonster.icon}</div>
                     <div style={{ fontWeight:700, fontSize:'16px', marginTop:'8px' }}>
                       {combat.currentMonster.isBoss && '👑 '}{combat.currentMonster.name}
+                    </div>
+                    <div style={{ display:'flex', gap:'6px', alignItems:'center', justifyContent:'center', marginTop:'8px' }}>
+                      <TypeBadge type={combat.currentMonster.combatType} />
+                      <AdvantageChip playerType={playerWeaponType} monsterType={combat.currentMonster.combatType} />
                     </div>
                   </div>
                   <div style={{ marginBottom:'12px' }}>
@@ -682,7 +696,10 @@ function SlotCard({ slot, label, icon, equipped, equipable, dispatch, isOpen, on
               >
                 <span style={{ fontSize:'18px' }}>{item.icon}</span>
                 <div style={{ flex:1, minWidth:0 }}>
-                  <div style={{ fontWeight:600, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{item.name}</div>
+                  <div style={{ display:'flex', alignItems:'center', gap:'6px' }}>
+                    <span style={{ fontWeight:600, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{item.name}</span>
+                    {item.combatType && <TypeBadge type={item.combatType} />}
+                  </div>
                   {statsStr && <div style={{ fontSize:'10px', color:'#66bb6a' }}>{statsStr}</div>}
                 </div>
               </div>
@@ -707,7 +724,7 @@ function ZoneMonsters({ zone }) {
             <div style={{ display:'flex', alignItems:'center', gap:'10px', marginBottom:'10px' }}>
               <span style={{ fontSize:'32px' }}>{m.icon}</span>
               <div>
-                <div style={{ fontWeight:700, fontSize:'14px' }}>{m.name}</div>
+                <div style={{ fontWeight:700, fontSize:'14px', display:'flex', alignItems:'center', gap:'6px' }}>{m.name} <TypeBadge type={m.combatType} /></div>
                 <div style={{ fontSize:'11px', color:'#8899aa' }}>❤️ {m.maxHp} · ⚔️ {m.attack} · 🛡️ {m.defense} · ✨ {m.xp} · 💰 {m.gold}</div>
               </div>
             </div>
@@ -726,6 +743,38 @@ function ZoneMonsters({ zone }) {
           </div>
         );
       })}
+    </div>
+  );
+}
+
+// Indicateur d'avantage de type en combat.
+function AdvantageChip({ playerType, monsterType }) {
+  if (!playerType) return <span style={{ fontSize:'11px', color:'#8899aa' }}>arme sans type</span>;
+  const adv = typeAdvantage(playerType, monsterType);
+  const cfg = adv > 0 ? { t:'Avantage',     c:'#66bb6a', bg:'#16281c', s:'▲' }
+            : adv < 0 ? { t:'Désavantage',  c:'#f2564a', bg:'#2a1414', s:'▼' }
+            :           { t:'Neutre',        c:'#8899aa', bg:'rgba(0,0,0,0.25)', s:'=' };
+  return (
+    <span style={{ fontSize:'11px', fontWeight:700, color:cfg.c, background:cfg.bg, border:`1px solid ${cfg.c}55`, borderRadius:'99px', padding:'2px 9px' }}>
+      {cfg.s} {cfg.t}
+    </span>
+  );
+}
+
+// Légende du triangle des types.
+function TypeTriangleLegend() {
+  return (
+    <div className="panel">
+      <div className="panel-title">🔺 Triangle des types</div>
+      <div style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:'6px', flexWrap:'wrap' }}>
+        <TypeBadge type="foudre" /> <span style={{ color:'#556677' }}>▶</span>
+        <TypeBadge type="eau" /> <span style={{ color:'#556677' }}>▶</span>
+        <TypeBadge type="terre" /> <span style={{ color:'#556677' }}>↺</span>
+      </div>
+      <div style={{ fontSize:'11px', color:'#66788c', marginTop:'10px', textAlign:'center', lineHeight:1.5 }}>
+        Ton type (celui de ton arme) bat celui qu'il désigne.<br/>
+        Avantage : <span style={{ color:'#66bb6a' }}>+30% dégâts infligés</span>, <span style={{ color:'#66bb6a' }}>−25% subis</span>.
+      </div>
     </div>
   );
 }

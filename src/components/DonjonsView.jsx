@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useGame } from '../state/GameContext';
 import { DUNGEONS, MONSTERS, ITEMS } from '../data/gameData';
+import TypeBadge from './TypeBadge';
 
 // Les 3 portes du hub des donjons.
 const DOORS = [
@@ -202,6 +203,11 @@ function EpreuvesRoom({ door, onEnter }) {
                 {done && <span style={{ fontSize: '10px', color: '#66bb6a', border: '1px solid #2d6a2d', borderRadius: '5px', padding: '1px 6px' }}>✓ ×{clearCount}</span>}
               </div>
               <div style={{ fontSize: '12px', color: '#8899aa' }}>🌊 {d.waves.length} vagues · 👑 {bossName}</div>
+              {d.recommendedType && (
+                <div style={{ fontSize: '12px', color: '#8899aa', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  Arme conseillée : <TypeBadge type={d.recommendedType} />
+                </div>
+              )}
               <div style={{ fontSize: '12px', color: '#c0ccd8' }}>🔺 {fragQty} Fragment{fragQty > 1 ? 's' : ''} / victoire</div>
               {uniqueGear && (
                 <div style={{ fontSize: '12px', color: done ? '#66788c' : '#ffab40' }}>

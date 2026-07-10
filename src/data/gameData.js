@@ -328,6 +328,17 @@ export const FOOD_ITEMS = Object.keys(ITEMS)
   .filter(id => ITEMS[id].isFood)
   .sort((a, b) => (ITEMS[a].hpRestore || 0) - (ITEMS[b].hpRestore || 0));
 
+// Type de combat de chaque arme (le joueur hérite du type de l'arme équipée).
+const WEAPON_TYPES = {
+  baton_simple: 'terre',
+  arc_bois:     'foudre',
+  epee_bois:    'eau',
+  lance_bois:   'foudre',
+  hache_bois:   'terre',
+  lame_epreuve: 'eau',
+};
+Object.entries(WEAPON_TYPES).forEach(([id, t]) => { if (ITEMS[id]) ITEMS[id].combatType = t; });
+
 // ─── CRAFT CATEGORIES ───────────────────────────────────────────────────────
 export const CRAFT_CATEGORIES = {
   sylviculture: [
@@ -660,6 +671,25 @@ export const FARMING_SEEDS = [
   { id: 'graine_primordiale',  name: 'Graine primordiale',     icon: '🌌', patch: 'arbres',   levelRequired: 90, growTime: 1200, output: { item: 'fruit_primordial', qty: 2 } },
 ];
 
+// ─── TYPES DE COMBAT (triangle Foudre > Eau > Terre > Foudre) ────────────────
+// Avantage = +dégâts infligés & −dégâts subis. Le type du joueur vient de l'arme.
+export const COMBAT_TYPES = {
+  foudre: { id: 'foudre', name: 'Foudre', icon: '⚡', strongVs: 'eau',    color: '#f7d154' },
+  eau:    { id: 'eau',    name: 'Eau',    icon: '💧', strongVs: 'terre',  color: '#4fc3f7' },
+  terre:  { id: 'terre',  name: 'Terre',  icon: '⛰️', strongVs: 'foudre', color: '#c9a27a' },
+};
+
+// Multiplicateurs d'avantage (réglables).
+export const TYPE_ADV = { dmgUp: 1.30, dmgDown: 0.75, takenDown: 0.75, takenUp: 1.30 };
+
+// +1 = le joueur (atk) a l'avantage · -1 = désavantage · 0 = neutre
+export function typeAdvantage(atkType, defType) {
+  if (!atkType || !defType) return 0;
+  if (COMBAT_TYPES[atkType]?.strongVs === defType) return 1;
+  if (COMBAT_TYPES[defType]?.strongVs === atkType) return -1;
+  return 0;
+}
+
 // ─── COMBAT ─────────────────────────────────────────────────────────────────
 export const COMBAT_ZONES = [
   { id: 'clairiere',   name: 'Clairière',   icon: '🌿', difficulty: 'Facile',    levelRequired: 1,  monsters: ['ver_feuille', 'bourgeon_hostile', 'champignon_agressif'] },
@@ -691,6 +721,18 @@ export const MONSTERS = {
   gardien_petrifie:       { name: 'Gardien Pétrifié',     icon: '🗿', hp: 720,  maxHp: 720,  attack: 45, defense: 30, xp: 700, gold: 340, isBoss: true, drops: [] },
 };
 
+// Type de combat de chaque monstre (triangle Foudre/Eau/Terre).
+const MONSTER_TYPES = {
+  ver_feuille: 'terre', bourgeon_hostile: 'eau', champignon_agressif: 'terre',
+  loup_mousse: 'terre', ours_ecorce: 'terre', sanglier_racines: 'terre',
+  grenouille_venin: 'eau', vipere_herbe: 'eau', araignee_toile: 'foudre',
+  golem_pierre: 'terre', chauve_souris_cristal: 'foudre', troll_rocher: 'terre',
+  dragon_vent: 'foudre', aigle_tonnerre: 'foudre', phenix_glace: 'eau',
+  // Boss
+  ronce_ancienne: 'terre', golem_seve: 'eau', gardien_petrifie: 'foudre',
+};
+Object.entries(MONSTER_TYPES).forEach(([id, t]) => { if (MONSTERS[id]) MONSTERS[id].combatType = t; });
+
 // ─── DONJONS (Porte 1 — Les Épreuves) ────────────────────────────────────────
 // Un donjon = une séquence de vagues (1 monstre chacune) + un boss final.
 // Pas de soin gratuit entre les vagues. Rejouable (farm des fragments).
@@ -718,6 +760,10 @@ export const DUNGEONS = [
     firstClear: { gold: 1200, items: [{ item: 'couronne_epreuve', qty: 1 }, { item: 'fragment_epreuve', qty: 8 }] },
   },
 ];
+
+// Type d'arme conseillé face au boss de chaque donjon (celui qui a l'avantage).
+const DUNGEON_TYPES = { bosquet_corrompu: 'eau', grotte_murmures: 'foudre', coeur_calcifie: 'terre' };
+DUNGEONS.forEach(d => { d.recommendedType = DUNGEON_TYPES[d.id]; });
 
 // ─── SHOP ────────────────────────────────────────────────────────────────────
 export const SHOP_ITEMS = [

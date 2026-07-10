@@ -2,7 +2,7 @@ import { createContext, useContext, useReducer, useEffect, useRef, useCallback }
 import {
   SKILLS, HARVEST_ACTIONS, CRAFT_RECIPES, ITEMS,
   xpForNextLevel, FARMING_PATCHES, FARMING_SEEDS, ASTROLOGY_CONSTELLATIONS, ASTRO_TREE_NODES,
-  COMBAT_ZONES, MONSTERS, DUNGEONS, BASE_PLAYER_STATS, calcPlayerStats,
+  COMBAT_ZONES, MONSTERS, DUNGEONS, typeAdvantage, TYPE_ADV, BASE_PLAYER_STATS, calcPlayerStats,
   COMPANIONS, BOOSTER_PACKS, RANK_BASE_STATS, EXPEDITION_ZONES,
   TREE_STAGES, ASCENSION_BONUSES,
   COMPANION_MAX_LEVEL, companionXpToNext, expeditionModifiers,
@@ -730,8 +730,13 @@ function reducer(state, action) {
       const log = [...(combat.combatLog || [])];
 
       const ascBC = getAscBonus(state);
-      const playerDmg = Math.max(1, Math.round((combat.playerAttack - Math.floor(monster.defense / 2) + Math.floor(Math.random() * 4)) * ascBC.combatDmgMult));
-      const monsterDmg = Math.max(1, monster.attack - Math.floor(combat.playerDefense / 2) + Math.floor(Math.random() * 3));
+      // Avantage de type (arme équipée vs monstre) : +dégâts infligés / −dégâts subis.
+      const playerType = ITEMS[combat.equipment?.weapon]?.combatType || null;
+      const adv = typeAdvantage(playerType, monster.combatType);
+      const dmgMult   = adv > 0 ? TYPE_ADV.dmgUp    : adv < 0 ? TYPE_ADV.dmgDown : 1;
+      const takenMult = adv > 0 ? TYPE_ADV.takenDown : adv < 0 ? TYPE_ADV.takenUp  : 1;
+      const playerDmg = Math.max(1, Math.round((combat.playerAttack - Math.floor(monster.defense / 2) + Math.floor(Math.random() * 4)) * ascBC.combatDmgMult * dmgMult));
+      const monsterDmg = Math.max(1, Math.round((monster.attack - Math.floor(combat.playerDefense / 2) + Math.floor(Math.random() * 3)) * takenMult));
 
       monster.hp = Math.max(0, monster.hp - playerDmg);
       log.push(`⚔️ Vous infligez ${playerDmg} à ${monster.name}.`);
