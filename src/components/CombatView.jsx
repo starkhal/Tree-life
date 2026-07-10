@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useGame } from '../state/GameContext';
 import { COMBAT_ZONES, MONSTERS, ITEMS, SHOP_ITEMS, FOOD_ITEMS } from '../data/gameData';
+import DonjonsView from './DonjonsView';
 
 const DIFF_STYLE = {
   Facile:    { background: '#1a3a1a', color: '#4caf50', border: '1px solid #2d6a2d' },
@@ -132,12 +133,7 @@ export default function CombatView() {
       )}
 
       {/* ── DONJONS ── */}
-      {activeTab === 'donjons' && (
-        <div style={{ textAlign:'center', padding:'40px', color:'#556677' }}>
-          <div style={{ fontSize:'48px', marginBottom:'12px' }}>🏰</div>
-          <p>Les donjons arrivent bientôt.</p>
-        </div>
-      )}
+      {activeTab === 'donjons' && <DonjonsView />}
 
       {/* ── COMBAT ACTIF ── */}
       {activeTab === 'active' && (
