@@ -27,8 +27,23 @@ export default function InventaireView() {
     <div>
       <div style={{ marginBottom: '14px' }}>
         <h2 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '6px' }}>🎒 Inventaire</h2>
-        <div style={{ display: 'flex', gap: '16px', fontSize: '12px', color: '#8899aa' }}>
-          <span>Espaces : <strong style={{ color: '#c0ccd8' }}>{usedSlots}/{totalSlots}</strong></span>
+        <div style={{ display: 'flex', gap: '16px', alignItems: 'center', fontSize: '12px', color: '#8899aa' }}>
+          <span
+            style={{
+              display: 'inline-flex', alignItems: 'center', gap: '6px',
+              padding: '3px 11px', borderRadius: '999px', fontWeight: 700,
+              background: isFull ? '#3a1414' : '#1e2533',
+              border: `1px solid ${isFull ? '#7a2a2a' : '#2e3a4e'}`,
+              color: isFull ? '#ff6b6b' : '#c0ccd8',
+              cursor: isFull ? 'help' : 'default',
+              transition: 'background 0.2s, color 0.2s',
+            }}
+            title={isFull
+              ? 'Banque pleine — les nouvelles ressources farmées sont jetées. Vends des items ou agrandis ta capacité en Trésorerie. (Les ressources déjà présentes continuent de s\'empiler.)'
+              : undefined}
+          >
+            {usedSlots}/{totalSlots}{isFull ? ' · PLEIN' : ' espaces'}
+          </span>
           <span>Or : <strong style={{ color: '#ffd700' }}>💰 {state.gold}</strong></span>
           <span>Valeur totale : <strong style={{ color: '#4caf50' }}>{tabValue} or</strong></span>
         </div>
@@ -38,18 +53,10 @@ export default function InventaireView() {
             <div className="progress-bar-fill" style={{
               width: `${Math.min(1, usedSlots / totalSlots) * 100}%`,
               background: isFull ? '#f44336' : undefined,
+              transition: 'background 0.2s',
             }} />
           </div>
         </div>
-        {isFull && (
-          <div style={{
-            marginTop: '8px', padding: '7px 12px', fontSize: '12px',
-            color: '#ff9800', background: '#2a1a00', border: '1px solid #6a4a00', borderRadius: '6px',
-          }}>
-            ⚠️ Banque pleine — toute <strong>nouvelle</strong> ressource farmée est jetée. Vends des items
-            ou augmente ta capacité dans la <strong>🏦 Trésorerie</strong>. (Les ressources déjà présentes continuent de s'empiler.)
-          </div>
-        )}
       </div>
 
       <div className="panel-row">
