@@ -1,4 +1,5 @@
 import { createContext, useContext, useReducer, useEffect, useRef, useCallback } from 'react';
+import { saveKey, getSave, touchSave, setActiveSave } from './saves';
 import {
   SKILLS, HARVEST_ACTIONS, CRAFT_RECIPES, ITEMS,
   xpForNextLevel, FARMING_PATCHES, FARMING_SEEDS, ASTROLOGY_CONSTELLATIONS, ASTRO_TREE_NODES,
@@ -182,8 +183,8 @@ function computeOfflineProgress(state, now) {
 }
 
 // ─── STATE INIT ───────────────────────────────────────────────────────────────
-function initState() {
-  const saved = localStorage.getItem('melvor_clone_save');
+function initState(saveId) {
+  const saved = saveId ? localStorage.getItem(saveKey(saveId)) : null;
   if (saved) {
     try {
       const parsed = JSON.parse(saved);
@@ -262,12 +263,14 @@ function initState() {
       // Crédite les cycles manqués pendant l'absence, puis attache le récap.
       const { state: withOffline, report } = computeOfflineProgress(parsed, Date.now());
       withOffline.offlineReport = report;
+      withOffline.saveName = getSave(saveId)?.name || parsed.saveName || 'Sans nom';
       return withOffline;
     } catch {}
   }
 
   const playerStats = calcPlayerStats({ weapon: null, armor: null, shield: null });
   return {
+    saveName: getSave(saveId)?.name || 'Sans nom',
     skills: JSON.parse(JSON.stringify(SKILLS)),
     inventory: {},
     gold: 0,
@@ -1211,8 +1214,9 @@ function reducer(state, action) {
 }
 
 // ─── PROVIDER ─────────────────────────────────────────────────────────────────
-export function GameProvider({ children }) {
-  const [state, dispatch] = useReducer(reducer, null, initState);
+export function GameProvider({ children, saveId }) {
+  const [state, dispatch] = useReducer(reducer, saveId, initState);
+  useEffect(() => { if (saveId) setActiveSave(saveId); }, [saveId]);
   const tickRef = useRef(null);
   const combatTickRef = useRef(null);
 
@@ -1238,17 +1242,21 @@ export function GameProvider({ children }) {
     const save = () => {
       // Permet aux actions dev (reset) d'empêcher la sauvegarde beforeunload de
       // ressusciter l'état juste avant un rechargement volontaire.
-      if (window.__EVOTREE_NOSAVE__) return;
+      if (window.__EVOTREE_NOSAVE__ || !saveId) return;
       try {
         // lastSaved sert d'ancre pour la progression hors-ligne au prochain chargement.
-        const snapshot = { ...stateRef.current, lastSaved: Date.now(), offlineReport: null };
-        localStorage.setItem('melvor_clone_save', JSON.stringify(snapshot));
+        const st = stateRef.current;
+        const snapshot = { ...st, lastSaved: Date.now(), offlineReport: null };
+        localStorage.setItem(saveKey(saveId), JSON.stringify(snapshot));
+        // Métadonnées pour la liste « Charger » (nom déjà stocké dans le registre).
+        const totalLevels = Object.values(st.skills || {}).reduce((a, s) => a + (s.level || 0), 0);
+        touchSave(saveId, { summary: { treeStage: st.treeStage || 0, totalLevels } });
       } catch { /* quota plein ou storage indisponible : on ignore */ }
     };
     const t = setInterval(save, 30000);
     window.addEventListener('beforeunload', save);
     return () => { clearInterval(t); window.removeEventListener('beforeunload', save); };
-  }, []);
+  }, [saveId]);
 
   return (
     <GameContext.Provider value={{ state, dispatch }}>

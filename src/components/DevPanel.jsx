@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useGame } from '../state/GameContext';
+import { getActiveSave, deleteSave } from '../state/saves';
 
 export default function DevPanel() {
   const { state, dispatch } = useGame();
@@ -95,10 +96,11 @@ export default function DevPanel() {
                 label="Reset sauvegarde"
                 danger
                 onClick={() => {
-                  if (confirm('Effacer toute la sauvegarde et recharger ?')) {
+                  if (confirm('Effacer cette partie et revenir au menu ?')) {
                     window.__EVOTREE_NOSAVE__ = true; // empêche beforeunload de re-sauver
-                    localStorage.removeItem('melvor_clone_save');
-                    location.reload();
+                    const active = getActiveSave();
+                    if (active) deleteSave(active);
+                    location.reload(); // → écran-titre (partie supprimée)
                   }
                 }}
               />
