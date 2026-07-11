@@ -234,51 +234,8 @@ export const ITEMS = {
   fruit_primordial:    { name: 'Fruit primordial',     icon: '👑', value: 600 },
   graine_primordiale:  { name: 'Graine primordiale',   icon: '🌌', value: 1200 },
   essence_primordiale: { name: 'Essence primordiale',  icon: '🔱', value: 5000 },
-  // Sylviculture — matériaux
-  planche_bois:        { name: 'Planche de bois',      icon: '🟫', value: 12 },
-  corde_fibres:        { name: 'Corde de fibres',      icon: '🔗', value: 10 },
-  planche_dure:        { name: 'Planche dure',         icon: '🌲', value: 35 },
-  // Sylviculture — armes
-  baton_simple:        { name: 'Bâton simple',         icon: '🥢', value: 15,  equipSlot: 'weapon', stats: { attack: 5 } },
-  arc_bois:            { name: 'Arc en bois',          icon: '🏹', value: 80,  equipSlot: 'weapon', stats: { attack: 8 } },
-  epee_bois:           { name: 'Épée en bois',         icon: '🗡️', value: 180, equipSlot: 'weapon', stats: { attack: 12 } },
-  lance_bois:          { name: 'Lance de bois',        icon: '🔱', value: 350, equipSlot: 'weapon', stats: { attack: 18 } },
-  hache_bois:          { name: 'Hache en bois',        icon: '⚒️', value: 700, equipSlot: 'weapon', stats: { attack: 28 } },
-  // Botanique — matériaux
-  feuille_renforcee:   { name: 'Feuille renforcée',    icon: '🍀', value: 8  },
-  liane_tressee:       { name: 'Liane tressée',        icon: '🌿', value: 15 },
-  fibre_ecorce:        { name: "Fibre d'écorce",       icon: '🌲', value: 30 },
-  ecorce_divine:       { name: 'Écorce divine',        icon: '🌟', value: 80 },
-  // Botanique — Tier 1 (niv. 1) Feuillage
-  armure_feuilles:     { name: 'Armure de feuilles',   icon: '🌿', value: 40,   equipSlot: 'armor',  stats: { defense: 8,  maxHp: 20  } },
-  targe_feuille:       { name: 'Targe de feuille',     icon: '🍃', value: 25,   equipSlot: 'shield', stats: { defense: 5  } },
-  anneau_brindille:    { name: 'Anneau de brindille',  icon: '💍', value: 20,   equipSlot: 'ring',   stats: { maxHp: 15  }, passiveLabel: '+15 PV max' },
-  // Botanique — Tier 2 (niv. 15) Lianes
-  cape_lianes:         { name: 'Cape de lianes',       icon: '🧥', value: 200,  equipSlot: 'armor',  stats: { defense: 12, maxHp: 40  } },
-  bouclier_vegetal:    { name: 'Bouclier végétal',     icon: '🛡️', value: 120,  equipSlot: 'shield', stats: { defense: 15 } },
-  anneau_fleur:        { name: 'Anneau de fleur',      icon: '🌸', value: 150,  equipSlot: 'ring',   stats: { maxHp: 40, defense: 3  }, passiveLabel: '+40 PV max, +3 Déf' },
-  // Botanique — Tier 3 (niv. 30) Écorce
-  plastron_ecorce:     { name: "Plastron d'écorce",    icon: '⛰️', value: 450,  equipSlot: 'armor',  stats: { defense: 25, maxHp: 80  } },
-  bouclier_ecorce:     { name: "Bouclier d'écorce",    icon: '🔰', value: 380,  equipSlot: 'shield', stats: { defense: 22 } },
-  anneau_cristallin:   { name: 'Anneau cristallin',    icon: '💠', value: 320,  equipSlot: 'ring',   stats: { maxHp: 80, defense: 5  }, passiveLabel: '+80 PV max, +5 Déf' },
-  // Botanique — Tier 4 (niv. 50) Ancestral
-  armure_ancienne:     { name: 'Armure ancienne',      icon: '🛡️', value: 900,  equipSlot: 'armor',  stats: { defense: 40, maxHp: 150 } },
-  bouclier_ancestral:  { name: 'Bouclier ancestral',   icon: '🔱', value: 750,  equipSlot: 'shield', stats: { defense: 35 } },
-  anneau_ancestral:    { name: 'Anneau ancestral',     icon: '🔮', value: 650,  equipSlot: 'ring',   stats: { maxHp: 150, defense: 8 }, passiveLabel: '+150 PV max, +8 Déf' },
-  // Botanique — Tier 5 (niv. 70) Divin
-  armure_divine:       { name: 'Armure divine',        icon: '✨', value: 2500, equipSlot: 'armor',  stats: { defense: 60, maxHp: 300 } },
-  bouclier_divin:      { name: 'Bouclier divin',       icon: '🌟', value: 2000, equipSlot: 'shield', stats: { defense: 50 } },
-  anneau_divin:        { name: 'Anneau divin',         icon: '👑', value: 1800, equipSlot: 'ring',   stats: { maxHp: 300, defense: 12 }, passiveLabel: '+300 PV max, +12 Déf' },
-  // Runologie — matériaux
-  cristal_brut:        { name: 'Cristal brut',         icon: '🔷', value: 10 },
-  essence_runique:     { name: 'Essence runique',      icon: '💠', value: 30 },
-  rune_gravee:         { name: 'Rune gravée',          icon: '🔮', value: 70 },
-  // Runologie — amulettes & talismans
-  amulette_vitalite:   { name: 'Amulette de vitalité', icon: '❤️', value: 80,  equipSlot: 'amulet', stats: { maxHp: 50  }, passiveLabel: '+50 PV max'          },
-  talisman_rapidite:   { name: 'Talisman de rapidité', icon: '⚡', value: 200, equipSlot: 'amulet', stats: { timeMult: -0.10 }, passiveLabel: '-10% temps actions'  },
-  rune_fortune:        { name: 'Rune de fortune',      icon: '🍀', value: 400, equipSlot: 'amulet', stats: { dropBonus: 0.10 }, passiveLabel: '+10% drops'          },
-  anneau_spirituel:    { name: 'Anneau spirituel',     icon: '💍', value: 800, equipSlot: 'ring',   stats: { xpBonus: 0.15 },  passiveLabel: '+15% XP toutes compétences' },
-  pendentif_force:     { name: 'Pendentif de force',   icon: '🔴', value: 1500,equipSlot: 'amulet', stats: { attack: 10 },     passiveLabel: '+10 Attaque'         },
+  // Sylviculture / Botanique / Runologie — raffinés + équipements : GÉNÉRÉS plus bas
+  // (voir « GÉNÉRATION DU CRAFT » après ITEMS). Ne pas ajouter d'items de craft ici.
   // Foods (produced by cuisine)
   salade_feuilles:     { name: 'Salade de feuilles',   icon: '🥗', value: 10, hpRestore: 15,  isFood: true },
   soupe_racines:       { name: 'Soupe de racines',     icon: '🍲', value: 25, hpRestore: 40,  isFood: true },
@@ -328,21 +285,190 @@ export const FOOD_ITEMS = Object.keys(ITEMS)
   .filter(id => ITEMS[id].isFood)
   .sort((a, b) => (ITEMS[a].hpRestore || 0) - (ITEMS[b].hpRestore || 0));
 
+// ─── GÉNÉRATION DU CRAFT (raffinage 1:1 + équipement) ─────────────────────────
+// Chaque skill de craft tire d'UN skill de récolte : Sylviculture←Racines,
+// Botanique←Branches, Runologie←Floraison.
+//   Étage 1 « Raffinage » : 9 bruts → 9 raffinés (1 pour 1, aligné sur les paliers).
+//   Étage 2 « Équipement » : raffinés → gear (arme+anneau / armure+bouclier / amulette+talisman).
+// Les armes sont typées (triangle ⚡/💧/⛰️), type fixé par recette (les paliers alternent).
+const CRAFT_LV = [1, 10, 25, 35, 45, 55, 60, 75, 90];   // niveaux des 9 paliers
+const REFINE_T = [2, 3, 4, 5, 6, 7, 8, 10, 12];
+const REFINE_X = [8, 15, 30, 55, 90, 140, 200, 320, 500];
+const GEAR_T   = [4, 6, 8, 11, 14, 18, 22, 27, 33];
+const GEAR_X   = [15, 30, 60, 110, 180, 280, 400, 560, 800];
+const GEAR_V   = [40, 120, 320, 700, 1300, 2300, 3900, 6500, 11000];
+
+const CRAFT_DEF = {
+  sylviculture: {
+    cat: { refine: 'mat_sylvi', main: 'armes', side: 'anneaux' },
+    raw: ['fibrille','sol_argileux','nappe_souterraine','veine_minerale','noyau_terrestre','cristal_profond','magma_racinaire','essence_tellurique','racine_primordiale'],
+    refined: [
+      ['lingot_terreux','Lingot terreux','🟤',10],
+      ['lingot_argileux','Lingot argileux','🧱',22],
+      ['alliage_aqueux','Alliage aqueux','🔩',48],
+      ['lingot_mineral','Lingot minéral','⚙️',95],
+      ['noyau_forge','Noyau forgé','🔘',170],
+      ['lingot_cristallin','Lingot cristallin','🔷',270],
+      ['lingot_magmatique','Lingot magmatique','🟥',400],
+      ['alliage_tellurique','Alliage tellurique','🏺',680],
+      ['lingot_primordial','Lingot primordial','🌐',1050],
+    ],
+    weapons: [ // [id, name, icon, type, attack] — un par palier ; types alternés
+      ['baton_racine','Bâton de racine','🥢','terre',6],
+      ['dague_sylvestre','Dague sylvestre','🔪','eau',11],
+      ['arc_noueux','Arc noueux','🏹','foudre',18],
+      ['masse_tellurique','Masse tellurique','🔨','terre',27],
+      ['epee_de_seve','Épée de sève','🗡️','eau',38],
+      ['faux_orage',"Faux d'orage",'⚡','foudre',52],
+      ['marteau_magma','Marteau de magma','🛠️','terre',70],
+      ['lame_primordiale','Lame primordiale','⚔️','eau',92],
+      ['lance_du_monde','Lance du monde','🔱','foudre',120],
+    ],
+    rings: [ // [id, name, icon, tierIndex, maxHp, defense]
+      ['anneau_racine','Anneau de racine','💍',0,15,0],
+      ['anneau_mineral','Anneau minéral','📿',2,45,3],
+      ['anneau_forge','Anneau forgé','⭕',4,90,6],
+      ['anneau_magma','Anneau de magma','🔴',6,160,10],
+      ['anneau_primordial','Anneau primordial','🟠',8,280,16],
+    ],
+  },
+  botanique: {
+    cat: { refine: 'mat_bota', main: 'armures', side: 'boucliers' },
+    raw: ['brindille','branche_solide','grande_branche','branche_ancestrale','branche_celeste','branche_doree','bois_divin','branche_eternelle','arbre_monde'],
+    refined: [
+      ['planche_tendre','Planche tendre','🟫',10],
+      ['planche_solide','Planche solide','🪵',22],
+      ['poutre_massive','Poutre massive','🟧',48],
+      ['bois_ancestral','Bois ancestral traité','🌰',95],
+      ['bois_celeste_t','Bois céleste traité','🎋',170],
+      ['bois_dore','Bois doré','🟨',270],
+      ['planche_divine','Planche divine','🌟',400],
+      ['bois_eternel','Bois éternel','🌳',680],
+      ['coeur_du_monde','Cœur du monde','🗺️',1050],
+    ],
+    armors: [ // [id, name, icon, type, defense, maxHp] — types alternés (défense)
+      ['armure_tendre','Armure de bois tendre','🌿','terre',8,20],
+      ['armure_solide','Armure de bois solide','🥋','eau',14,40],
+      ['plastron_massif','Plastron massif','🦺','foudre',22,70],
+      ['cuirasse_ancestrale','Cuirasse ancestrale','🛡️','terre',32,110],
+      ['armure_celeste','Armure céleste','🎽','eau',44,160],
+      ['cuirasse_doree','Cuirasse dorée','✨','foudre',58,220],
+      ['armure_divine','Armure divine','🌟','terre',74,300],
+      ['cuirasse_eternelle','Cuirasse éternelle','♾️','eau',92,400],
+      ['egide_du_monde','Égide du monde','👑','foudre',115,550],
+    ],
+    shields: [ // [id, name, icon, type, defense] — types alternés (défense)
+      ['targe_tendre','Targe de bois tendre','🍃','terre',5],
+      ['bouclier_solide','Bouclier solide','🛡️','eau',9],
+      ['pavois_massif','Pavois massif','🔰','foudre',15],
+      ['bouclier_ancestral','Bouclier ancestral','🪨','terre',22],
+      ['ecu_celeste','Écu céleste','🎇','eau',31],
+      ['bouclier_dore','Bouclier doré','🟡','foudre',42],
+      ['bouclier_divin','Bouclier divin','🌟','terre',55],
+      ['pavois_eternel','Pavois éternel','♾️','eau',70],
+      ['rempart_du_monde','Rempart du monde','🏰','foudre',90],
+    ],
+  },
+  runologie: {
+    cat: { refine: 'mat_runo', main: 'amulettes', side: 'talismans' },
+    raw: ['bourgeon_simple','fleur_sauvage','fleur_cristallisee','fleur_spirituelle','fleur_celeste','fleur_divine','fleur_eternelle','fleur_du_neant','fleur_primordiale'],
+    refined: [
+      ['essence_bourgeon','Essence de bourgeon','🔹',10],
+      ['essence_florale','Essence florale','💠',22],
+      ['essence_cristalline','Essence cristalline','🔷',48],
+      ['essence_spirituelle','Essence spirituelle','🔮',95],
+      ['essence_celeste','Essence céleste','🌟',170],
+      ['essence_divine','Essence divine','✨',270],
+      ['essence_eternelle','Essence éternelle','♾️',400],
+      ['essence_du_neant','Essence du néant','🕳️',680],
+      ['essence_rune_primo','Essence runique primordiale','👑',1050],
+    ],
+    amulets: [ // [id, name, icon, tierIndex, maxHp, attack]
+      ['amulette_vitalite','Amulette de vitalité','❤️',0,30,0],
+      ['amulette_floraison','Amulette de floraison','🌸',2,70,4],
+      ['amulette_celeste','Amulette céleste','🌟',4,140,8],
+      ['amulette_divine','Amulette divine','✨',6,240,14],
+      ['amulette_primordiale','Amulette primordiale','👑',8,380,22],
+    ],
+    talismans: [ // [id, name, icon, tierIndex, timeMult, defense]
+      ['talisman_brise','Talisman de brise','🍃',1,-0.04,0],
+      ['talisman_flux','Talisman de flux','🌀',3,-0.07,5],
+      ["talisman_ether","Talisman d'éther",'💫',5,-0.10,10],
+      ['talisman_neant','Talisman du néant','🕳️',7,-0.13,16],
+    ],
+  },
+};
+
+export const GEN_RECIPES = { sylviculture: [], botanique: [], runologie: [] };
+
+Object.entries(CRAFT_DEF).forEach(([skill, def]) => {
+  const recipes = GEN_RECIPES[skill];
+  const refIdOf = (ti) => def.refined[ti][0];
+  // Étage 1 — Raffinage (1 brut → 1 raffiné)
+  def.refined.forEach((r, i) => {
+    const [id, name, icon, value] = r;
+    ITEMS[id] = { name, icon, value };
+    recipes.push({ id, name, icon, category: def.cat.refine, levelRequired: CRAFT_LV[i], timeSeconds: REFINE_T[i], xpPerCraft: REFINE_X[i], ingredients: [{ item: def.raw[i], qty: 3 }], output: { item: id, qty: 1 } });
+  });
+  // Étage 2 — équipement principal
+  (def.weapons || []).forEach((w, i) => {
+    const [id, name, icon, type, attack] = w;
+    ITEMS[id] = { name, icon, value: GEAR_V[i], equipSlot: 'weapon', stats: { attack }, combatType: type };
+    recipes.push({ id, name, icon, category: def.cat.main, levelRequired: CRAFT_LV[i], timeSeconds: GEAR_T[i], xpPerCraft: GEAR_X[i], ingredients: [{ item: refIdOf(i), qty: 4 }], output: { item: id, qty: 1 } });
+  });
+  (def.armors || []).forEach((a, i) => {
+    const [id, name, icon, type, defense, maxHp] = a;
+    ITEMS[id] = { name, icon, value: GEAR_V[i], equipSlot: 'armor', stats: { defense, maxHp }, combatType: type };
+    recipes.push({ id, name, icon, category: def.cat.main, levelRequired: CRAFT_LV[i], timeSeconds: GEAR_T[i], xpPerCraft: GEAR_X[i], ingredients: [{ item: refIdOf(i), qty: 4 }], output: { item: id, qty: 1 } });
+  });
+  (def.amulets || []).forEach((a) => {
+    const [id, name, icon, ti, maxHp, attack] = a;
+    const stats = { maxHp }; if (attack) stats.attack = attack;
+    const label = [`+${maxHp} PV max`].concat(attack ? [`+${attack} Atq`] : []).join(', ');
+    ITEMS[id] = { name, icon, value: GEAR_V[ti], equipSlot: 'amulet', stats, passiveLabel: label };
+    recipes.push({ id, name, icon, category: def.cat.main, levelRequired: CRAFT_LV[ti], timeSeconds: GEAR_T[ti], xpPerCraft: GEAR_X[ti], ingredients: [{ item: refIdOf(ti), qty: 3 }], output: { item: id, qty: 1 } });
+  });
+  // Étage 2 — équipement secondaire
+  (def.rings || []).forEach((r) => {
+    const [id, name, icon, ti, maxHp, defense] = r;
+    const stats = { maxHp }; if (defense) stats.defense = defense;
+    const label = [`+${maxHp} PV max`].concat(defense ? [`+${defense} Déf`] : []).join(', ');
+    ITEMS[id] = { name, icon, value: GEAR_V[ti], equipSlot: 'ring', stats, passiveLabel: label };
+    recipes.push({ id, name, icon, category: def.cat.side, levelRequired: CRAFT_LV[ti], timeSeconds: GEAR_T[ti], xpPerCraft: GEAR_X[ti], ingredients: [{ item: refIdOf(ti), qty: 3 }], output: { item: id, qty: 1 } });
+  });
+  (def.shields || []).forEach((s, i) => {
+    const [id, name, icon, type, defense] = s;
+    ITEMS[id] = { name, icon, value: GEAR_V[i], equipSlot: 'shield', stats: { defense }, combatType: type };
+    recipes.push({ id, name, icon, category: def.cat.side, levelRequired: CRAFT_LV[i], timeSeconds: GEAR_T[i], xpPerCraft: GEAR_X[i], ingredients: [{ item: refIdOf(i), qty: 3 }], output: { item: id, qty: 1 } });
+  });
+  (def.talismans || []).forEach((t) => {
+    const [id, name, icon, ti, timeMult, defense] = t;
+    const stats = { timeMult }; if (defense) stats.defense = defense;
+    const label = [`${Math.round(timeMult * 100)}% temps d'action`].concat(defense ? [`+${defense} Déf`] : []).join(', ');
+    ITEMS[id] = { name, icon, value: GEAR_V[ti], equipSlot: 'amulet', stats, passiveLabel: label };
+    recipes.push({ id, name, icon, category: def.cat.side, levelRequired: CRAFT_LV[ti], timeSeconds: GEAR_T[ti], xpPerCraft: GEAR_X[ti], ingredients: [{ item: refIdOf(ti), qty: 3 }], output: { item: id, qty: 1 } });
+  });
+});
+
+// Type de combat des armes de donjon (les autres armes sont typées à la génération).
+['lame_epreuve'].forEach(id => { if (ITEMS[id]) ITEMS[id].combatType = 'eau'; });
+
 // ─── CRAFT CATEGORIES ───────────────────────────────────────────────────────
 export const CRAFT_CATEGORIES = {
   sylviculture: [
-    { id: 'mat_bois',  name: 'Matériaux de base' },
-    { id: 'armes',     name: 'Armes de bois' },
+    { id: 'mat_sylvi', name: 'Raffinage' },
+    { id: 'armes',     name: 'Armes' },
+    { id: 'anneaux',   name: 'Anneaux' },
   ],
   botanique: [
-    { id: 'mat_plante', name: 'Matériaux' },
-    { id: 'armures',    name: 'Armures' },
-    { id: 'boucliers',  name: 'Boucliers' },
-    { id: 'anneaux',    name: 'Anneaux' },
+    { id: 'mat_bota',  name: 'Raffinage' },
+    { id: 'armures',   name: 'Armures' },
+    { id: 'boucliers', name: 'Boucliers' },
   ],
   runologie: [
-    { id: 'mat_rune',  name: 'Matériaux de base' },
-    { id: 'amulettes', name: 'Amulettes & Talismans' },
+    { id: 'mat_runo',  name: 'Raffinage' },
+    { id: 'amulettes', name: 'Amulettes' },
+    { id: 'talismans', name: 'Talismans' },
   ],
   cuisine: [
     { id: 'repas_simples',  name: 'Repas simples' },
@@ -354,53 +480,9 @@ export const CRAFT_CATEGORIES = {
 
 // ─── CRAFT RECIPES ──────────────────────────────────────────────────────────
 export const CRAFT_RECIPES = {
-  sylviculture: [
-    { id: 'planche_bois',  name: 'Planche de bois',  icon: '🟫', category: 'mat_bois', levelRequired: 1,  timeSeconds: 3,  xpPerCraft: 10,  ingredients: [{ item: 'brindille', qty: 3 }],                                          output: { item: 'planche_bois',  qty: 1 } },
-    { id: 'corde_fibres',  name: 'Corde de fibres',  icon: '🔗', category: 'mat_bois', levelRequired: 5,  timeSeconds: 3,  xpPerCraft: 12,  ingredients: [{ item: 'branche_solide', qty: 4 }],                                     output: { item: 'corde_fibres',  qty: 1 } },
-    { id: 'planche_dure',  name: 'Planche dure',     icon: '🌲', category: 'mat_bois', levelRequired: 20, timeSeconds: 5,  xpPerCraft: 25,  ingredients: [{ item: 'branche_ancestrale', qty: 3 }],                                 output: { item: 'planche_dure',  qty: 1 } },
-    { id: 'baton_simple',  name: 'Bâton simple',     icon: '🥢', category: 'armes',   levelRequired: 1,  timeSeconds: 2,  xpPerCraft: 5,   ingredients: [{ item: 'brindille', qty: 2 }],                                          output: { item: 'baton_simple',  qty: 1 } },
-    { id: 'arc_bois',      name: 'Arc en bois',      icon: '🏹', category: 'armes',   levelRequired: 10, timeSeconds: 8,  xpPerCraft: 40,  ingredients: [{ item: 'planche_bois', qty: 2 }, { item: 'corde_fibres', qty: 1 }],     output: { item: 'arc_bois',      qty: 1 } },
-    { id: 'epee_bois',     name: 'Épée en bois',     icon: '🗡️', category: 'armes',   levelRequired: 25, timeSeconds: 12, xpPerCraft: 80,  ingredients: [{ item: 'planche_dure', qty: 2 }, { item: 'grande_branche', qty: 2 }],  output: { item: 'epee_bois',     qty: 1 } },
-    { id: 'lance_bois',    name: 'Lance de bois',    icon: '🔱', category: 'armes',   levelRequired: 35, timeSeconds: 15, xpPerCraft: 120, ingredients: [{ item: 'branche_ancestrale', qty: 3 }, { item: 'branche_celeste', qty: 1 }], output: { item: 'lance_bois', qty: 1 } },
-    { id: 'hache_bois',    name: 'Hache en bois',    icon: '⚒️', category: 'armes',   levelRequired: 50, timeSeconds: 20, xpPerCraft: 200, ingredients: [{ item: 'branche_eternelle', qty: 2 }, { item: 'bois_divin', qty: 2 }],  output: { item: 'hache_bois',    qty: 1 } },
-  ],
-  botanique: [
-    // ─ Matériaux ─
-    { id: 'feuille_renforcee', name: 'Feuille renforcée', icon: '🍀', category: 'mat_plante', levelRequired: 1,  timeSeconds: 3,  xpPerCraft: 8,   ingredients: [{ item: 'bourgeon_simple', qty: 3 }],                                                       output: { item: 'feuille_renforcee', qty: 1 } },
-    { id: 'liane_tressee',     name: 'Liane tressée',     icon: '🌿', category: 'mat_plante', levelRequired: 10, timeSeconds: 4,  xpPerCraft: 15,  ingredients: [{ item: 'branche_solide', qty: 4 }, { item: 'grande_branche', qty: 1 }],                      output: { item: 'liane_tressee',     qty: 1 } },
-    { id: 'fibre_ecorce',      name: "Fibre d'écorce",    icon: '🌲', category: 'mat_plante', levelRequired: 25, timeSeconds: 6,  xpPerCraft: 30,  ingredients: [{ item: 'grande_branche', qty: 3 }, { item: 'branche_ancestrale', qty: 1 }],                   output: { item: 'fibre_ecorce',      qty: 1 } },
-    { id: 'ecorce_divine',     name: 'Écorce divine',     icon: '🌟', category: 'mat_plante', levelRequired: 60, timeSeconds: 12, xpPerCraft: 60,  ingredients: [{ item: 'bois_divin', qty: 3 }, { item: 'branche_eternelle', qty: 1 }],                        output: { item: 'ecorce_divine',     qty: 1 } },
-    // ─ Tier 1 — Feuillage (niv. 1) ─
-    { id: 'armure_feuilles',   name: 'Armure de feuilles',icon: '🌿', category: 'armures',    levelRequired: 1,  timeSeconds: 6,  xpPerCraft: 20,  ingredients: [{ item: 'feuille_renforcee', qty: 4 }],                                                     output: { item: 'armure_feuilles',   qty: 1 } },
-    { id: 'targe_feuille',     name: 'Targe de feuille',  icon: '🍃', category: 'boucliers',  levelRequired: 1,  timeSeconds: 4,  xpPerCraft: 12,  ingredients: [{ item: 'feuille_renforcee', qty: 2 }, { item: 'brindille', qty: 3 }],                         output: { item: 'targe_feuille',     qty: 1 } },
-    { id: 'anneau_brindille',  name: 'Anneau de brindille',icon:'💍',  category: 'anneaux',    levelRequired: 1,  timeSeconds: 3,  xpPerCraft: 8,   ingredients: [{ item: 'brindille', qty: 5 }, { item: 'bourgeon_simple', qty: 2 }],                           output: { item: 'anneau_brindille',  qty: 1 } },
-    // ─ Tier 2 — Lianes (niv. 15) ─
-    { id: 'cape_lianes',       name: 'Cape de lianes',    icon: '🧥', category: 'armures',    levelRequired: 15, timeSeconds: 14, xpPerCraft: 70,  ingredients: [{ item: 'liane_tressee', qty: 4 }, { item: 'fleur_sauvage', qty: 2 }],                         output: { item: 'cape_lianes',       qty: 1 } },
-    { id: 'bouclier_vegetal',  name: 'Bouclier végétal',  icon: '🛡️', category: 'boucliers',  levelRequired: 15, timeSeconds: 10, xpPerCraft: 45,  ingredients: [{ item: 'liane_tressee', qty: 3 }, { item: 'feuille_renforcee', qty: 2 }],                    output: { item: 'bouclier_vegetal',  qty: 1 } },
-    { id: 'anneau_fleur',      name: 'Anneau de fleur',   icon: '🌸', category: 'anneaux',    levelRequired: 15, timeSeconds: 8,  xpPerCraft: 35,  ingredients: [{ item: 'fleur_sauvage', qty: 3 }, { item: 'liane_tressee', qty: 1 }],                         output: { item: 'anneau_fleur',      qty: 1 } },
-    // ─ Tier 3 — Écorce (niv. 30) ─
-    { id: 'plastron_ecorce',   name: "Plastron d'écorce", icon: '⛰️', category: 'armures',    levelRequired: 30, timeSeconds: 20, xpPerCraft: 130, ingredients: [{ item: 'fibre_ecorce', qty: 4 }, { item: 'branche_celeste', qty: 2 }],                       output: { item: 'plastron_ecorce',   qty: 1 } },
-    { id: 'bouclier_ecorce',   name: "Bouclier d'écorce", icon: '🔰', category: 'boucliers',  levelRequired: 30, timeSeconds: 16, xpPerCraft: 100, ingredients: [{ item: 'fibre_ecorce', qty: 3 }, { item: 'grande_branche', qty: 3 }],                         output: { item: 'bouclier_ecorce',   qty: 1 } },
-    { id: 'anneau_cristallin', name: 'Anneau cristallin', icon: '💠', category: 'anneaux',    levelRequired: 30, timeSeconds: 14, xpPerCraft: 80,  ingredients: [{ item: 'fleur_cristallisee', qty: 2 }, { item: 'fibre_ecorce', qty: 1 }],                    output: { item: 'anneau_cristallin', qty: 1 } },
-    // ─ Tier 4 — Ancestral (niv. 50) ─
-    { id: 'armure_ancienne',   name: 'Armure ancienne',   icon: '🛡️', category: 'armures',    levelRequired: 50, timeSeconds: 30, xpPerCraft: 220, ingredients: [{ item: 'fibre_ecorce', qty: 6 }, { item: 'branche_eternelle', qty: 2 }, { item: 'branche_celeste', qty: 3 }], output: { item: 'armure_ancienne', qty: 1 } },
-    { id: 'bouclier_ancestral',name: 'Bouclier ancestral',icon: '🔱', category: 'boucliers',  levelRequired: 50, timeSeconds: 25, xpPerCraft: 180, ingredients: [{ item: 'branche_ancestrale', qty: 4 }, { item: 'fibre_ecorce', qty: 4 }],                     output: { item: 'bouclier_ancestral',qty: 1 } },
-    { id: 'anneau_ancestral',  name: 'Anneau ancestral',  icon: '🔮', category: 'anneaux',    levelRequired: 50, timeSeconds: 22, xpPerCraft: 150, ingredients: [{ item: 'fleur_spirituelle', qty: 3 }, { item: 'branche_celeste', qty: 2 }],                  output: { item: 'anneau_ancestral',  qty: 1 } },
-    // ─ Tier 5 — Divin (niv. 70) ─
-    { id: 'armure_divine',     name: 'Armure divine',     icon: '✨', category: 'armures',    levelRequired: 70, timeSeconds: 45, xpPerCraft: 350, ingredients: [{ item: 'ecorce_divine', qty: 6 }, { item: 'bois_divin', qty: 3 }, { item: 'fleur_celeste', qty: 2 }],  output: { item: 'armure_divine',     qty: 1 } },
-    { id: 'bouclier_divin',    name: 'Bouclier divin',    icon: '🌟', category: 'boucliers',  levelRequired: 70, timeSeconds: 40, xpPerCraft: 300, ingredients: [{ item: 'ecorce_divine', qty: 4 }, { item: 'branche_eternelle', qty: 2 }],                      output: { item: 'bouclier_divin',    qty: 1 } },
-    { id: 'anneau_divin',      name: 'Anneau divin',      icon: '👑', category: 'anneaux',    levelRequired: 70, timeSeconds: 35, xpPerCraft: 250, ingredients: [{ item: 'fleur_divine', qty: 3 }, { item: 'ecorce_divine', qty: 2 }],                           output: { item: 'anneau_divin',      qty: 1 } },
-  ],
-  runologie: [
-    { id: 'cristal_brut',      name: 'Cristal brut',         icon: '🔷', category: 'mat_rune', levelRequired: 1,  timeSeconds: 3,  xpPerCraft: 8,   ingredients: [{ item: 'nappe_souterraine', qty: 2 }],                                              output: { item: 'cristal_brut',      qty: 1 } },
-    { id: 'essence_runique',   name: 'Essence runique',       icon: '💠', category: 'mat_rune', levelRequired: 10, timeSeconds: 5,  xpPerCraft: 20,  ingredients: [{ item: 'veine_minerale', qty: 2 }, { item: 'cristal_brut', qty: 1 }],                output: { item: 'essence_runique',   qty: 1 } },
-    { id: 'rune_gravee',       name: 'Rune gravée',           icon: '🔮', category: 'mat_rune', levelRequired: 20, timeSeconds: 8,  xpPerCraft: 40,  ingredients: [{ item: 'essence_runique', qty: 2 }, { item: 'communion_solaire', qty: 1 }],          output: { item: 'rune_gravee',       qty: 1 } },
-    { id: 'amulette_vitalite', name: 'Amulette de vitalité',  icon: '❤️', category: 'amulettes',levelRequired: 1,  timeSeconds: 8,  xpPerCraft: 20,  ingredients: [{ item: 'cristal_brut', qty: 3 }, { item: 'fibrille', qty: 5 }],                    output: { item: 'amulette_vitalite', qty: 1 } },
-    { id: 'talisman_rapidite', name: 'Talisman de rapidité',  icon: '⚡', category: 'amulettes',levelRequired: 15, timeSeconds: 12, xpPerCraft: 50,  ingredients: [{ item: 'essence_runique', qty: 2 }, { item: 'absorption_cosmique', qty: 1 }],       output: { item: 'talisman_rapidite', qty: 1 } },
-    { id: 'rune_fortune',      name: 'Rune de fortune',       icon: '🍀', category: 'amulettes',levelRequired: 25, timeSeconds: 16, xpPerCraft: 80,  ingredients: [{ item: 'rune_gravee', qty: 2 }, { item: 'baie_rare', qty: 1 }],                    output: { item: 'rune_fortune',      qty: 1 } },
-    { id: 'anneau_spirituel',  name: 'Anneau spirituel',      icon: '💍', category: 'amulettes',levelRequired: 40, timeSeconds: 25, xpPerCraft: 150, ingredients: [{ item: 'rune_gravee', qty: 3 }, { item: 'noyau_terrestre', qty: 2 }],               output: { item: 'anneau_spirituel',  qty: 1 } },
-    { id: 'pendentif_force',   name: 'Pendentif de force',    icon: '🔴', category: 'amulettes',levelRequired: 50, timeSeconds: 35, xpPerCraft: 250, ingredients: [{ item: 'rune_gravee', qty: 4 }, { item: 'rayonnement_divin', qty: 1 }],             output: { item: 'pendentif_force',   qty: 1 } },
-  ],
+  sylviculture: GEN_RECIPES.sylviculture,
+  botanique:    GEN_RECIPES.botanique,
+  runologie:    GEN_RECIPES.runologie,
   cuisine: [
     {
       id: 'salade_feuilles', name: 'Salade de feuilles', icon: '🥗', category: 'repas_simples',
@@ -660,6 +742,34 @@ export const FARMING_SEEDS = [
   { id: 'graine_primordiale',  name: 'Graine primordiale',     icon: '🌌', patch: 'arbres',   levelRequired: 90, growTime: 1200, output: { item: 'fruit_primordial', qty: 2 } },
 ];
 
+// ─── TYPES DE COMBAT (triangle Foudre > Eau > Terre > Foudre) ────────────────
+// Avantage = +dégâts infligés & −dégâts subis. Le type du joueur vient de l'arme.
+export const COMBAT_TYPES = {
+  foudre: { id: 'foudre', name: 'Foudre', icon: '⚡', strongVs: 'eau',    color: '#f7d154' },
+  eau:    { id: 'eau',    name: 'Eau',    icon: '💧', strongVs: 'terre',  color: '#4fc3f7' },
+  terre:  { id: 'terre',  name: 'Terre',  icon: '⛰️', strongVs: 'foudre', color: '#c9a27a' },
+};
+
+// Multiplicateurs d'avantage (réglables).
+export const TYPE_ADV = { dmgUp: 1.30, dmgDown: 0.75, takenDown: 0.75, takenUp: 1.30 };
+
+// +1 = le joueur (atk) a l'avantage · -1 = désavantage · 0 = neutre
+export function typeAdvantage(atkType, defType) {
+  if (!atkType || !defType) return 0;
+  if (COMBAT_TYPES[atkType]?.strongVs === defType) return 1;
+  if (COMBAT_TYPES[defType]?.strongVs === atkType) return -1;
+  return 0;
+}
+
+// Score défensif du joueur (armure + bouclier) face au type d'un monstre : moyenne
+// des avantages de chaque pièce TYPÉE, dans [-1, 1]. >0 = résiste (−dégâts subis),
+// <0 = vulnérable (+dégâts subis). Une pièce sans type ne dilue pas la moyenne.
+export function defenseAdvantage(armorType, shieldType, monsterType) {
+  const parts = [armorType, shieldType].filter(Boolean);
+  if (!parts.length) return 0;
+  return parts.reduce((acc, t) => acc + typeAdvantage(t, monsterType), 0) / parts.length;
+}
+
 // ─── COMBAT ─────────────────────────────────────────────────────────────────
 export const COMBAT_ZONES = [
   { id: 'clairiere',   name: 'Clairière',   icon: '🌿', difficulty: 'Facile',    levelRequired: 1,  monsters: ['ver_feuille', 'bourgeon_hostile', 'champignon_agressif'] },
@@ -691,6 +801,18 @@ export const MONSTERS = {
   gardien_petrifie:       { name: 'Gardien Pétrifié',     icon: '🗿', hp: 720,  maxHp: 720,  attack: 45, defense: 30, xp: 700, gold: 340, isBoss: true, drops: [] },
 };
 
+// Type de combat de chaque monstre (triangle Foudre/Eau/Terre).
+const MONSTER_TYPES = {
+  ver_feuille: 'terre', bourgeon_hostile: 'eau', champignon_agressif: 'terre',
+  loup_mousse: 'terre', ours_ecorce: 'terre', sanglier_racines: 'terre',
+  grenouille_venin: 'eau', vipere_herbe: 'eau', araignee_toile: 'foudre',
+  golem_pierre: 'terre', chauve_souris_cristal: 'foudre', troll_rocher: 'terre',
+  dragon_vent: 'foudre', aigle_tonnerre: 'foudre', phenix_glace: 'eau',
+  // Boss
+  ronce_ancienne: 'terre', golem_seve: 'eau', gardien_petrifie: 'foudre',
+};
+Object.entries(MONSTER_TYPES).forEach(([id, t]) => { if (MONSTERS[id]) MONSTERS[id].combatType = t; });
+
 // ─── DONJONS (Porte 1 — Les Épreuves) ────────────────────────────────────────
 // Un donjon = une séquence de vagues (1 monstre chacune) + un boss final.
 // Pas de soin gratuit entre les vagues. Rejouable (farm des fragments).
@@ -718,6 +840,10 @@ export const DUNGEONS = [
     firstClear: { gold: 1200, items: [{ item: 'couronne_epreuve', qty: 1 }, { item: 'fragment_epreuve', qty: 8 }] },
   },
 ];
+
+// Type d'arme conseillé face au boss de chaque donjon (celui qui a l'avantage).
+const DUNGEON_TYPES = { bosquet_corrompu: 'eau', grotte_murmures: 'foudre', coeur_calcifie: 'terre' };
+DUNGEONS.forEach(d => { d.recommendedType = DUNGEON_TYPES[d.id]; });
 
 // ─── SHOP ────────────────────────────────────────────────────────────────────
 export const SHOP_ITEMS = [

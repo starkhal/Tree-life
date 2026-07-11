@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useGame } from '../state/GameContext';
 import { CRAFT_RECIPES, CRAFT_CATEGORIES, ITEMS } from '../data/gameData';
 import MasteryBar from './MasteryBar';
+import TypeBadge from './TypeBadge';
 
 export default function SylvicultureView() {
   const { state, dispatch } = useGame();
@@ -69,6 +70,11 @@ export default function SylvicultureView() {
               <div style={{ textAlign: 'center', marginBottom: '12px' }}>
                 <div style={{ fontSize: '46px' }}>{selected.icon}</div>
                 <div style={{ fontWeight: 700, fontSize: '16px', marginTop: '4px' }}>{selected.name}</div>
+                {ITEMS[selected.output.item]?.combatType && (
+                  <div style={{ marginTop: '6px' }}>
+                    <TypeBadge type={ITEMS[selected.output.item].combatType} size="lg" />
+                  </div>
+                )}
                 <div style={{ fontSize: '12px', color: '#8899aa', marginTop: '2px' }}>
                   Niveau requis : {selected.levelRequired} | {selected.xpPerCraft} XP | ⏱ {selected.timeSeconds}s
                 </div>
@@ -137,6 +143,11 @@ export default function SylvicultureView() {
                 >
                   <div style={{ textAlign: 'center', fontSize: '34px', margin: '4px 0' }}>{recipe.icon}</div>
                   <div style={{ fontSize: '13px', fontWeight: 600, textAlign: 'center' }}>{recipe.name}</div>
+                  {ITEMS[recipe.output.item]?.combatType && (
+                    <div style={{ textAlign: 'center', marginTop: '4px' }}>
+                      <TypeBadge type={ITEMS[recipe.output.item].combatType} />
+                    </div>
+                  )}
                   {locked ? (
                     <div style={{ fontSize: '12px', color: '#f44336', textAlign: 'center', marginTop: '4px' }}>
                       Débloqué au niveau {recipe.levelRequired}

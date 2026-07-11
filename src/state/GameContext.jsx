@@ -2,7 +2,7 @@ import { createContext, useContext, useReducer, useEffect, useRef, useCallback }
 import {
   SKILLS, HARVEST_ACTIONS, CRAFT_RECIPES, ITEMS,
   xpForNextLevel, FARMING_PATCHES, FARMING_SEEDS, ASTROLOGY_CONSTELLATIONS, ASTRO_TREE_NODES,
-  COMBAT_ZONES, MONSTERS, DUNGEONS, BASE_PLAYER_STATS, calcPlayerStats,
+  COMBAT_ZONES, MONSTERS, DUNGEONS, typeAdvantage, defenseAdvantage, TYPE_ADV, BASE_PLAYER_STATS, calcPlayerStats,
   COMPANIONS, BOOSTER_PACKS, RANK_BASE_STATS, EXPEDITION_ZONES,
   TREE_STAGES, ASCENSION_BONUSES,
   COMPANION_MAX_LEVEL, companionXpToNext, expeditionModifiers,
@@ -240,6 +240,25 @@ function initState() {
           });
         }
       });
+      // Migration refonte du craft : purge les items disparus (anciens raffinés/
+      // équipements remplacés) de l'inventaire et déséquipe les slots orphelins.
+      if (parsed.inventory) {
+        Object.keys(parsed.inventory).forEach(id => { if (!ITEMS[id]) delete parsed.inventory[id]; });
+      }
+      if (parsed.combat && parsed.combat.equipment) {
+        let changed = false;
+        Object.keys(parsed.combat.equipment).forEach(slot => {
+          const id = parsed.combat.equipment[slot];
+          if (id && !ITEMS[id]) { parsed.combat.equipment[slot] = null; changed = true; }
+        });
+        if (changed) {
+          const ps = calcPlayerStats(parsed.combat.equipment);
+          parsed.combat.playerAttack  = ps.attack;
+          parsed.combat.playerDefense = ps.defense;
+          parsed.combat.playerMaxHp   = ps.maxHp;
+          if (parsed.combat.playerHp > ps.maxHp) parsed.combat.playerHp = ps.maxHp;
+        }
+      }
       // Crédite les cycles manqués pendant l'absence, puis attache le récap.
       const { state: withOffline, report } = computeOfflineProgress(parsed, Date.now());
       withOffline.offlineReport = report;
@@ -730,8 +749,20 @@ function reducer(state, action) {
       const log = [...(combat.combatLog || [])];
 
       const ascBC = getAscBonus(state);
-      const playerDmg = Math.max(1, Math.round((combat.playerAttack - Math.floor(monster.defense / 2) + Math.floor(Math.random() * 4)) * ascBC.combatDmgMult));
-      const monsterDmg = Math.max(1, monster.attack - Math.floor(combat.playerDefense / 2) + Math.floor(Math.random() * 3));
+      // OFFENSE : type de l'arme vs monstre → dégâts infligés (+30% / −25%).
+      const playerType = ITEMS[combat.equipment?.weapon]?.combatType || null;
+      const advAtk = typeAdvantage(playerType, monster.combatType);
+      const dmgMult = advAtk > 0 ? TYPE_ADV.dmgUp : advAtk < 0 ? TYPE_ADV.dmgDown : 1;
+      // DÉFENSE : types de l'armure + du bouclier vs monstre → dégâts subis.
+      // Score dans [-1,1] (moyenne des pièces typées) interpolé sur ±25/30%.
+      const armorType  = ITEMS[combat.equipment?.armor]?.combatType || null;
+      const shieldType = ITEMS[combat.equipment?.shield]?.combatType || null;
+      const defScore = defenseAdvantage(armorType, shieldType, monster.combatType);
+      const takenMult = defScore > 0 ? 1 - (1 - TYPE_ADV.takenDown) * defScore
+                      : defScore < 0 ? 1 + (TYPE_ADV.takenUp - 1) * (-defScore)
+                      : 1;
+      const playerDmg = Math.max(1, Math.round((combat.playerAttack - Math.floor(monster.defense / 2) + Math.floor(Math.random() * 4)) * ascBC.combatDmgMult * dmgMult));
+      const monsterDmg = Math.max(1, Math.round((monster.attack - Math.floor(combat.playerDefense / 2) + Math.floor(Math.random() * 3)) * takenMult));
 
       monster.hp = Math.max(0, monster.hp - playerDmg);
       log.push(`⚔️ Vous infligez ${playerDmg} à ${monster.name}.`);
